@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karto HQ — لوحة الإدارة السرية لصاحب المنصة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg:#07090F; --s:#101521; --b:rgba(255,255,255,.09); --t:#F8FAFC; --m:#94A3B8; --g:#10B981; --g2:#34D399; --gold:#F59E0B; --gold2:#FDE047; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Cairo',sans-serif; background:var(--bg); color:var(--t); line-height:1.6; }
+    .num { font-family:'Plus Jakarta Sans',sans-serif; direction:ltr; unicode-bidi:embed; }
+    .lock { position:fixed; inset:0; background:var(--bg); display:flex; align-items:center; justify-content:center; z-index:99; padding:16px; }
+    .lock-box { background:var(--s); border:1px solid var(--gold); border-radius:20px; padding:28px; max-width:360px; width:100%; text-align:center; }
+    .wrap { max-width:1180px; margin:0 auto; padding:20px 16px 60px; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:18px; }
+    .kpi { background:var(--s); border:1px solid var(--b); border-radius:16px; padding:16px; }
+    .kpi small { color:var(--m); font-size:12px; display:block; }
+    .kpi strong { font-size:24px; }
+    .card { background:var(--s); border:1px solid var(--b); border-radius:16px; padding:18px; margin-bottom:16px; }
+    .btn { padding:7px 13px; border-radius:9px; border:none; font-family:inherit; font-weight:800; font-size:12.5px; cursor:pointer; }
+    .btn-g { background:var(--g); color:#04120D; }
+    .btn-gold { background:var(--gold); color:#140B02; }
+    .btn-r { background:rgba(239,68,68,.2); color:#FCA5A5; }
+    input { width:100%; padding:10px; border-radius:10px; border:1px solid var(--b); background:var(--bg); color:#fff; font-family:inherit; margin-bottom:10px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { padding:9px; border-bottom:1px solid var(--b); text-align:right; }
+    th { color:var(--m); }
+  </style>
+</head>
+<body>
+  <div class="lock" id="lock">
+    <div class="lock-box">
+      <h2 style="color:var(--gold2);margin-bottom:8px">🔒 Karto Super Admin</h2>
+      <p style="font-size:13px;color:var(--m);margin-bottom:14px">لوحة الإدارة السرية الخاصة بك (PIN: 7474)</p>
+      <input id="pinIn" type="password" placeholder="أدخل الرمز السري" style="text-align:center;font-size:18px" />
+      <button class="btn btn-gold" style="width:100%;padding:10px;font-size:14px" onclick="unlock()">دخول لوحة الإدارة</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+      <h1 style="font-size:22px;color:var(--gold2)">👑 Karto HQ — أرباح المنصة والتحكم الكامل</h1>
+      <a class="btn btn-g" href="index.html" style="text-decoration:none">فتح المنصة</a>
+    </div>
+
+    <div class="kpis" id="hqKpis"></div>
+
+    <div class="card">
+      <h3 style="margin-bottom:10px">🏪 كل المتاجر المسجلة على المنصة</h3>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>المتجر</th><th>المالك</th><th>الباقة</th><th>المحفظة</th><th>إحالة</th><th>الحالة</th><th>تحكم</th></tr></thead>
+          <tbody id="hqStores"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:10px">💸 طلبات سحب أرباح التجار والمسوّقين (Affiliates)</h3>
+      <div id="hqWithdrawals"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:10px">⚙️ إعدادات بوابة دفع Paymob وربط سكة (Sekka API)</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
+        <input id="pmKey" placeholder="Paymob API Key" />
+        <input id="pmInt" placeholder="Paymob Integration ID" />
+        <input id="skKey" placeholder="Sekka Live API Key (sekka-eg.vercel.app)" />
+      </div>
+      <button class="btn btn-g" onclick="saveGateways()">حفظ مفاتيح الربط</button>
+    </div>
+  </div>
+
+  <script src="karto-core.js"></script>
+  <script>
+    let STATE;
+    function unlock() {
+      if (document.getElementById('pinIn').value === '7474') {
+        document.getElementById('lock').style.display = 'none';
+        KARTO.pullFromCloud().then(st => { STATE = st; renderHQ(); });
+      } else alert('الرمز غير صحيح!');
+    }
+
+    function renderHQ() {
+      const s = STATE.platformStats;
+      document.getElementById('hqKpis').innerHTML = `
+        <div class="kpi"><small>صافي خزنتك (80% من الـ 1% + Pro + الثيمات)</small><strong class="num" style="color:var(--gold2)">${STATE.platformOwnerBalance.toLocaleString()} ج.م</strong></div>
+        <div class="kpi"><small>إجمالي مبيعات كل المتاجر (GMV)</small><strong class="num" style="color:var(--g2)">${s.totalGmv.toLocaleString()} ج.م</strong></div>
+        <div class="kpi"><small>إجمالي الأوردرات</small><strong class="num">${s.totalOrders}</strong></div>
+        <div class="kpi"><small>مبيعات الثيمات الفخمة (500 ج.م)</small><strong class="num">${s.themeRevenue.toLocaleString()} ج.م</strong></div>
+        <div class="kpi"><small>اشتراكات Pro (1,000 ج.م/شهر)</small><strong class="num">${s.proRevenue.toLocaleString()} ج.م</strong></div>
+      `;
+
+      document.getElementById('hqStores').innerHTML = STATE.stores.map((st, i) => `
+        <tr>
+          <td><strong>${st.name}</strong></td>
+          <td>${st.ownerName}</td>
+          <td>${st.plan==='pro'?'👑 Pro':'مجانية (1%)'}</td>
+          <td class="num">${st.walletBalance} ج.م</td>
+          <td class="num">${st.referredBy || 'مباشر'}</td>
+          <td>${st.status==='active'?'🟢 نشط':'🔴 موقوف'}</td>
+          <td><button class="btn ${st.status==='active'?'btn-r':'btn-g'}" onclick="toggleStore(${i})">${st.status==='active'?'إيقاف':'تفعيل'}</button></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('hqWithdrawals').innerHTML = (STATE.withdrawalRequests || []).map((w, i) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--b);gap:10px;flex-wrap:wrap">
+          <div><strong>${w.who}</strong> — <span class="num" style="color:var(--gold2)">${w.amount} ج.م</span><br/><small style="color:var(--m)">${w.account} • ${w.date} • ${w.status}</small></div>
+          ${w.status!=='تم التحويل'?`<button class="btn btn-g" onclick="approveWd(${i})">تأكيد التحويل ✓</button>`:'<span style="color:var(--g2)">تم التحويل ✓</span>'}
+        </div>
+      `).join('') || '<p style="color:var(--m)">لا توجد طلبات سحب معلقة حالياً.</p>';
+
+      document.getElementById('pmKey').value = (STATE.paymobConfig && STATE.paymobConfig.publicKey) || '';
+      document.getElementById('pmInt').value = (STATE.paymobConfig && STATE.paymobConfig.integrationId) || '';
+      document.getElementById('skKey').value = (STATE.paymobConfig && STATE.paymobConfig.sekkaApiKey) || '';
+    }
+
+    function toggleStore(i) {
+      STATE.stores[i].status = STATE.stores[i].status === 'active' ? 'paused' : 'active';
+      KARTO.saveState(STATE); renderHQ();
+    }
+    function approveWd(i) {
+      STATE.withdrawalRequests[i].status = 'تم التحويل';
+      KARTO.saveState(STATE); renderHQ();
+    }
+    function saveGateways() {
+      STATE.paymobConfig = { mode: 'live', publicKey: document.getElementById('pmKey').value.trim(), integrationId: document.getElementById('pmInt').value.trim(), sekkaApiKey: document.getElementById('skKey').value.trim() };
+      KARTO.saveState(STATE); alert('تم حفظ مفاتيح بوابة الدفع وشحن سكة بنجاح!');
+    }
+  </script>
+</body>
+</html>
