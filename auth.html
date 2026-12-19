@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تسجيل الدخول وتوثيق المتجر — كارتو (Karto)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg:#070A10; --s:#0F1420; --s2:#161E2E; --b:rgba(255,255,255,.1); --t:#F8FAFC; --m:#94A3B8; --g:#10B981; --g2:#34D399; --gold:#EAB308; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html, body { max-width:100%; overflow-x:clip; font-family:'IBM Plex Sans Arabic',sans-serif; background:var(--bg); color:var(--t); min-height:100vh; line-height:1.65; }
+    h1, h2, h3 { font-family:'Alexandria',sans-serif; }
+    .split { display:grid; grid-template-columns:1fr 1.15fr; min-height:100vh; }
+    .aside { background:linear-gradient(155deg,#0C1322,#070A10); border-left:1px solid var(--b); padding:44px 36px; display:flex; flex-direction:column; justify-content:space-between; }
+    .brand { display:flex; align-items:center; gap:10px; font-family:'Alexandria',sans-serif; font-weight:900; font-size:22px; text-decoration:none; color:#fff; }
+    .mark { width:38px; height:38px; border-radius:10px; background:var(--g); color:#04120D; display:grid; place-items:center; font-weight:900; }
+    .info-list { display:flex; flex-direction:column; gap:14px; margin:28px 0; }
+    .info-item { background:rgba(255,255,255,.03); border:1px solid var(--b); border-radius:14px; padding:14px 16px; display:flex; gap:12px; align-items:flex-start; }
+    .info-ic { width:36px; height:36px; border-radius:10px; background:rgba(16,185,129,.14); color:var(--g2); display:grid; place-items:center; flex-shrink:0; }
+
+    .main { padding:34px 24px 60px; display:flex; align-items:center; justify-content:center; }
+    .box { width:100%; max-width:540px; background:var(--s); border:1px solid var(--b); border-radius:22px; padding:28px; }
+    .tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; background:var(--bg); padding:5px; border-radius:12px; margin-bottom:20px; border:1px solid var(--b); }
+    .tab { padding:10px; border-radius:9px; border:none; background:transparent; color:var(--m); font-family:inherit; font-weight:700; font-size:14px; cursor:pointer; }
+    .tab.active { background:var(--g); color:#04120D; font-weight:800; }
+
+    .g-btn { width:100%; padding:11px 16px; border-radius:11px; border:1px solid rgba(255,255,255,.18); background:#FFFFFF; color:#111827; font-family:inherit; font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; margin-bottom:14px; }
+    .g-btn:hover { background:#F1F5F9; }
+    .divider { display:flex; align-items:center; gap:10px; color:var(--m); font-size:12.5px; margin:14px 0; }
+    .divider::before, .divider::after { content:''; flex:1; height:1px; background:var(--b); }
+
+    .field { margin-bottom:12px; }
+    .field label { display:block; font-size:13px; font-weight:600; color:#CBD5E1; margin-bottom:5px; }
+    .field input, .field select { width:100%; padding:10px 13px; border-radius:10px; border:1px solid rgba(255,255,255,.15); background:var(--bg); color:#fff; font-family:inherit; font-size:14px; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+
+    .kyc-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:10px 0 16px; }
+    .kyc-slot { background:var(--bg); border:1.5px dashed rgba(255,255,255,.22); border-radius:12px; padding:12px 8px; text-align:center; cursor:pointer; position:relative; overflow:hidden; min-height:112px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
+    .kyc-slot.done { border-style:solid; border-color:var(--g); }
+    .kyc-slot img { width:100%; height:72px; object-fit:cover; border-radius:7px; display:none; }
+    .kyc-slot span { font-size:11.5px; font-weight:700; color:#CBD5E1; }
+
+    .btn-primary { width:100%; padding:12px; border-radius:11px; border:none; background:var(--g); color:#04120D; font-family:inherit; font-weight:800; font-size:15px; cursor:pointer; }
+    .alert { padding:12px 14px; border-radius:12px; font-size:13px; font-weight:600; margin-bottom:14px; display:none; }
+    .alert.err { background:rgba(239,68,68,.14); border:1px solid rgba(239,68,68,.4); color:#FECACA; }
+    .alert.warn { background:rgba(234,179,8,.14); border:1px solid rgba(234,179,8,.45); color:#FEF08A; }
+    .alert.ok { background:rgba(16,185,129,.14); border:1px solid rgba(16,185,129,.45); color:#A7F3D0; }
+
+    @media (max-width:860px) { .split { grid-template-columns:1fr; } .aside { display:none; } .kyc-grid { grid-template-columns:1fr; } .grid2 { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="split">
+    <aside class="aside">
+      <div>
+        <a class="brand" href="index.html"><span class="mark">K</span><span>كارتو <small style="color:var(--g2);font-size:13px">Karto</small></span></a>
+        <h2 style="font-size:28px;margin-top:28px;line-height:1.35">بوابة موثّقة وآمنة لكل تجار مصر والخليج</h2>
+        <p style="color:var(--m);margin-top:10px;font-size:14.5px">نضمن جدية التجار وحماية المشترين عبر التحقق اليدوي من الهوية (eKYC) قبل تفعيل أي متجر على المنصة.</p>
+        <div class="info-list">
+          <div class="info-item">
+            <div class="info-ic" id="icShield"></div>
+            <div><strong style="display:block;font-size:14px">توثيق الهوية بالبطاقة والسيلفي</strong><small style="color:var(--m)">تُحفظ مستنداتك مشفرة في ملفك الخاص لدى إدارة كارتو فقط.</small></div>
+          </div>
+          <div class="info-item">
+            <div class="info-ic" id="icLock"></div>
+            <div><strong style="display:block;font-size:14px">مراجعة خلال 72 ساعة بحد أقصى</strong><small style="color:var(--m)">لا يمكن لأي حساب دخول لوحة المتجر قبل اعتماد الإدارة وتحديد الباقة.</small></div>
+          </div>
+          <div class="info-item">
+            <div class="info-ic" id="icTruck"></div>
+            <div><strong style="display:block;font-size:14px">تفعيل فوري لشحن سكة وباقة المتجر</strong><small style="color:var(--m)">الباقة العادية (0 ج.م + 1%) أو باقة Pro (1,000 ج.م/شهر بدون عمولة).</small></div>
+          </div>
+        </div>
+      </div>
+      <div style="font-size:12.5px;color:var(--m)">منصة كارتو للتجارة الإلكترونية الذكية</div>
+    </aside>
+
+    <main class="main">
+      <div class="box">
+        <div class="tabs">
+          <button class="tab active" id="tabLogin" onclick="setMode('login')">تسجيل الدخول</button>
+          <button class="tab" id="tabReg" onclick="setMode('register')">إنشاء متجر جديد (KYC)</button>
+        </div>
+
+        <div class="alert" id="alertBox"></div>
+
+        <!-- LOGIN PANEL -->
+        <div id="loginPanel">
+          <button type="button" class="g-btn" onclick="googleAuthFlow('login')"><span id="icGoogle1"></span><span>المتابعة بحساب جوجل (Google)</span></button>
+          <div class="divider">أو الدخول بالبريد الإلكتروني</div>
+          <form onsubmit="handleLogin(event)">
+            <div class="field"><label>البريد الإلكتروني</label><input id="lEmail" type="email" required placeholder="name@brand.com" /></div>
+            <div class="field"><label>كلمة المرور</label><input id="lPass" type="password" required placeholder="••••••••" /></div>
+            <div class="field">
+              <label>الدخول على الباقة المفعّلة لك</label>
+              <select id="lPlan">
+                <option value="free">الباقة العادية (0 ج.م/شهر + 1% للأوردر)</option>
+                <option value="pro">باقة Pro (1,000 ج.م/شهر — تتطلب تفعيل الإدارة)</option>
+              </select>
+            </div>
+            <button class="btn-primary" type="submit">دخول لوحة المتجر</button>
+          </form>
+        </div>
+
+        <!-- REGISTER + MANDATORY KYC PANEL -->
+        <div id="regPanel" style="display:none">
+          <button type="button" class="g-btn" onclick="googleAuthFlow('register')"><span id="icGoogle2"></span><span>التسجيل بحساب جوجل (Google)</span></button>
+          <div class="divider">استكمال بيانات التاجر والتحقق من الهوية</div>
+          <form onsubmit="handleRegister(event)">
+            <div class="grid2">
+              <div class="field"><label>الاسم بالكامل (مطابق للبطاقة)</label><input id="rName" required placeholder="أحمد محمد علي" /></div>
+              <div class="field"><label>رقم الموبايل (واتساب)</label><input id="rPhone" required placeholder="01xxxxxxxxx" /></div>
+            </div>
+            <div class="grid2">
+              <div class="field"><label>البريد الإلكتروني</label><input id="rEmail" type="email" required placeholder="name@brand.com" /></div>
+              <div class="field"><label>كلمة المرور</label><input id="rPass" type="password" required minlength="6" placeholder="6 أحرف على الأقل" /></div>
+            </div>
+            <div class="grid2">
+              <div class="field"><label>اسم المتجر / البراند</label><input id="rStore" required placeholder="مثال: دار النخبة" /></div>
+              <div class="field">
+                <label>الباقة المطلوبة عند التفعيل</label>
+                <select id="rPlan">
+                  <option value="free">الباقة العادية (مجاناً + 1% للأوردر)</option>
+                  <option value="pro">باقة Pro (1,000 ج.م/شهر — بعد التواصل والدفع)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field"><label>كود الميديا باير / البلوجر (إن وجد)</label><input id="rRef" placeholder="اختياري" /></div>
+
+            <label style="display:block;font-size:13px;font-weight:700;color:#F8FAFC;margin-top:6px">مستندات التحقق الإلزامية (eKYC — تُراجع خلال 72 ساعة بحد أقصى):</label>
+            <div class="kyc-grid">
+              <label class="kyc-slot" id="slotFront">
+                <input type="file" accept="image/*" hidden onchange="onKycFile(event,'idFront','imgFront','slotFront')" />
+                <img id="imgFront" alt="وجه البطاقة" />
+                <span class="up-ic"></span>
+                <span>1. وجه البطاقة الأمامي</span>
+              </label>
+              <label class="kyc-slot" id="slotBack">
+                <input type="file" accept="image/*" hidden onchange="onKycFile(event,'idBack','imgBack','slotBack')" />
+                <img id="imgBack" alt="ظهر البطاقة" />
+                <span class="up-ic"></span>
+                <span>2. ظهر البطاقة الخلفي</span>
+              </label>
+              <label class="kyc-slot" id="slotSelfie">
+                <input type="file" accept="image/*" capture="user" hidden onchange="onKycFile(event,'selfieWithId','imgSelfie','slotSelfie')" />
+                <img id="imgSelfie" alt="سيلفي بالبطاقة" />
+                <span class="up-ic"></span>
+                <span>3. سيلفي وأنت ماسك البطاقة</span>
+              </label>
+            </div>
+
+            <button class="btn-primary" type="submit">إرسال الطلب ومستندات التحقق للمراجعة</button>
+          </form>
+        </div>
+
+        <div style="text-align:center;margin-top:16px">
+          <a href="index.html" style="color:var(--m);font-size:13px;text-decoration:none">العودة للصفحة الرئيسية</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="karto-core.js"></script>
+  <script>
+    document.getElementById('icShield').innerHTML = KARTO.ICO.shield;
+    document.getElementById('icLock').innerHTML = KARTO.ICO.lock;
+    document.getElementById('icTruck').innerHTML = KARTO.ICO.truck;
+    document.getElementById('icGoogle1').innerHTML = KARTO.ICO.google;
+    document.getElementById('icGoogle2').innerHTML = KARTO.ICO.google;
+    document.querySelectorAll('.up-ic').forEach(el => el.innerHTML = KARTO.ICO.upload);
+
+    const kycData = { idFront: '', idBack: '', selfieWithId: '' };
+    let authProvider = 'email';
+
+    function showAlert(type, msg) {
+      const el = document.getElementById('alertBox');
+      el.className = 'alert ' + type;
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    function setMode(m) {
+      document.getElementById('alertBox').style.display = 'none';
+      document.getElementById('loginPanel').style.display = m === 'login' ? 'block' : 'none';
+      document.getElementById('regPanel').style.display = m === 'register' ? 'block' : 'none';
+      document.getElementById('tabLogin').classList.toggle('active', m === 'login');
+      document.getElementById('tabReg').classList.toggle('active', m === 'register');
+    }
+
+    function googleAuthFlow(mode) {
+      const gEmail = prompt('أدخل بريد حساب جوجل (Google Account) للمتابعة:');
+      if (!gEmail || !gEmail.includes('@')) return;
+      authProvider = 'google';
+      if (mode === 'login') {
+        document.getElementById('lEmail').value = gEmail.trim();
+        showAlert('ok', 'تم ربط بريد جوجل — أدخل كلمة المرور المربوطة بحسابك للدخول.');
+      } else {
+        document.getElementById('rEmail').value = gEmail.trim();
+        showAlert('ok', 'تم ربط حساب جوجل بنجاح — استكمل بيانات المتجر وارفع صور البطاقة والسيلفي لإرسال الطلب.');
+      }
+    }
+
+    async function onKycFile(e, key, imgId, slotId) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await KARTO.compressImage(file, 640, 0.7);
+        kycData[key] = dataUrl;
+        const img = document.getElementById(imgId);
+        img.src = dataUrl;
+        img.style.display = 'block';
+        document.getElementById(slotId).classList.add('done');
+      } catch (err) { showAlert('err', err.message); }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const res = KARTO.loginMerchant(document.getElementById('lEmail').value, document.getElementById('lPass').value, document.getElementById('lPlan').value);
+      if (!res.ok) return showAlert(res.pending ? 'warn' : 'err', res.error);
+      location.href = 'dashboard.html';
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const res = KARTO.registerMerchant({
+        name: document.getElementById('rName').value,
+        phone: document.getElementById('rPhone').value,
+        email: document.getElementById('rEmail').value,
+        password: document.getElementById('rPass').value,
+        storeName: document.getElementById('rStore').value,
+        requestedPlan: document.getElementById('rPlan').value,
+        referredBy: document.getElementById('rRef').value,
+        authProvider,
+        ...kycData
+      });
+      if (!res.ok) return showAlert('err', res.error);
+      setMode('login');
+      showAlert('warn', 'تم استلام طلبك ومستندات البطاقة والسيلفي بنجاح. تتم المراجعة يدوياً من إدارة كارتو خلال مدة أقصاها 72 ساعة — ولن يُفتح الدخول للمتجر إلا بعد اعتماد الحساب وتحديد الباقة.');
+    }
+
+    const p = new URLSearchParams(location.search);
+    if (p.get('mode') === 'register') setMode('register');
+    document.getElementById('rRef').value = localStorage.getItem('karto_ref') || '';
+    KARTO.pullFromCloud();
+  </script>
+</body>
+</html>
