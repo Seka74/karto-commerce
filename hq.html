@@ -3,72 +3,98 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Karto HQ — لوحة الإدارة السرية لصاحب المنصة</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <title>Karto Super Admin HQ — مراجعة KYC والتحكم الكامل والنسخ الاحتياطي</title>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg:#07090F; --s:#101521; --b:rgba(255,255,255,.09); --t:#F8FAFC; --m:#94A3B8; --g:#10B981; --g2:#34D399; --gold:#F59E0B; --gold2:#FDE047; }
+    :root { --bg:#070A10; --s:#0F1420; --b:rgba(255,255,255,.09); --t:#F8FAFC; --m:#94A3B8; --g:#10B981; --g2:#34D399; --gold:#EAB308; }
     * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:'Cairo',sans-serif; background:var(--bg); color:var(--t); line-height:1.6; }
+    html, body { max-width:100%; overflow-x:clip; font-family:'IBM Plex Sans Arabic',sans-serif; background:var(--bg); color:var(--t); line-height:1.6; font-size:13.5px; }
+    h1, h2, h3 { font-family:'Alexandria',sans-serif; }
     .num { font-family:'Plus Jakarta Sans',sans-serif; direction:ltr; unicode-bidi:embed; }
     .lock { position:fixed; inset:0; background:var(--bg); display:flex; align-items:center; justify-content:center; z-index:99; padding:16px; }
     .lock-box { background:var(--s); border:1px solid var(--gold); border-radius:20px; padding:28px; max-width:360px; width:100%; text-align:center; }
-    .wrap { max-width:1180px; margin:0 auto; padding:20px 16px 60px; }
-    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:18px; }
-    .kpi { background:var(--s); border:1px solid var(--b); border-radius:16px; padding:16px; }
+    .wrap { max-width:1220px; margin:0 auto; padding:20px 16px 60px; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:18px; }
+    .kpi { background:var(--s); border:1px solid var(--b); border-radius:14px; padding:15px; }
     .kpi small { color:var(--m); font-size:12px; display:block; }
-    .kpi strong { font-size:24px; }
+    .kpi strong { font-size:22px; }
     .card { background:var(--s); border:1px solid var(--b); border-radius:16px; padding:18px; margin-bottom:16px; }
-    .btn { padding:7px 13px; border-radius:9px; border:none; font-family:inherit; font-weight:800; font-size:12.5px; cursor:pointer; }
+    .btn { padding:7px 12px; border-radius:8px; border:1px solid transparent; font-family:inherit; font-weight:700; font-size:12px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:5px; }
     .btn-g { background:var(--g); color:#04120D; }
-    .btn-gold { background:var(--gold); color:#140B02; }
-    .btn-r { background:rgba(239,68,68,.2); color:#FCA5A5; }
+    .btn-gold { background:var(--gold); color:#09090B; }
+    .btn-o { background:rgba(255,255,255,.06); border-color:var(--b); color:#fff; }
+    .btn-r { background:rgba(239,68,68,.2); color:#FECACA; }
     input { width:100%; padding:10px; border-radius:10px; border:1px solid var(--b); background:var(--bg); color:#fff; font-family:inherit; margin-bottom:10px; }
     table { width:100%; border-collapse:collapse; font-size:13px; }
-    th, td { padding:9px; border-bottom:1px solid var(--b); text-align:right; }
+    th, td { padding:10px 8px; border-bottom:1px solid var(--b); text-align:right; vertical-align:middle; }
     th { color:var(--m); }
+    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.82); display:none; align-items:center; justify-content:center; padding:16px; z-index:100; }
+    .modal-bg.open { display:flex; }
+    .modal { background:var(--s); border:1px solid var(--b); border-radius:18px; max-width:820px; width:100%; padding:22px; max-height:92vh; overflow-y:auto; }
+    .kyc-imgs { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin:14px 0; }
+    .kyc-imgs img { width:100%; height:170px; object-fit:cover; border-radius:10px; border:1px solid var(--b); cursor:pointer; }
   </style>
 </head>
 <body>
   <div class="lock" id="lock">
     <div class="lock-box">
-      <h2 style="color:var(--gold2);margin-bottom:8px">🔒 Karto Super Admin</h2>
-      <p style="font-size:13px;color:var(--m);margin-bottom:14px">لوحة الإدارة السرية الخاصة بك (PIN: 7474)</p>
+      <h2 style="color:var(--gold);margin-bottom:8px">Karto Super Admin</h2>
+      <p style="font-size:13px;color:var(--m);margin-bottom:14px">لوحة الإدارة السرية ومراجعة ملفات KYC</p>
       <input id="pinIn" type="password" placeholder="أدخل الرمز السري" style="text-align:center;font-size:18px" />
-      <button class="btn btn-gold" style="width:100%;padding:10px;font-size:14px" onclick="unlock()">دخول لوحة الإدارة</button>
+      <button class="btn btn-gold" style="width:100%;justify-content:center;padding:10px;font-size:14px" onclick="unlock()">دخول لوحة الإدارة</button>
     </div>
   </div>
 
   <div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px">
-      <h1 style="font-size:22px;color:var(--gold2)">👑 Karto HQ — أرباح المنصة والتحكم الكامل</h1>
-      <a class="btn btn-g" href="index.html" style="text-decoration:none">فتح المنصة</a>
+      <h1 style="font-size:21px;color:var(--gold)">Karto Super Admin HQ — إدارة التجار وملفات KYC والنسخ الاحتياطي</h1>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-g" onclick="exportBackup()">تنزيل نسخة احتياطية كاملة (JSON)</button>
+        <label class="btn btn-o" style="cursor:pointer">استعادة نسخة احتياطية<input type="file" accept=".json" hidden onchange="importBackup(event)" /></label>
+        <a class="btn btn-o" href="index.html">فتح المنصة</a>
+      </div>
     </div>
 
     <div class="kpis" id="hqKpis"></div>
 
     <div class="card">
-      <h3 style="margin-bottom:10px">🏪 كل المتاجر المسجلة على المنصة</h3>
+      <h3 style="margin-bottom:10px">ملفات التجار المسجلين ومراجعة البطاقة (KYC — حد أقصى 72 ساعة)</h3>
       <div style="overflow-x:auto">
         <table>
-          <thead><tr><th>المتجر</th><th>المالك</th><th>الباقة</th><th>المحفظة</th><th>إحالة</th><th>الحالة</th><th>تحكم</th></tr></thead>
-          <tbody id="hqStores"></tbody>
+          <thead><tr><th>التاجر / المتجر</th><th>الدخول</th><th>الحالة</th><th>الباقة المفعّلة / الانتهاء</th><th>ملف KYC والنشاط</th><th>قرار الإدارة والتحكم بالباقة</th></tr></thead>
+          <tbody id="hqUsers"></tbody>
         </table>
       </div>
     </div>
 
     <div class="card">
-      <h3 style="margin-bottom:10px">💸 طلبات سحب أرباح التجار والمسوّقين (Affiliates)</h3>
-      <div id="hqWithdrawals"></div>
+      <h3 style="margin-bottom:10px">طلبات باقة جهّزلي متجري (3,000 ج.م) وطلبات سحب الأرباح</h3>
+      <div id="hqReqs"></div>
     </div>
 
     <div class="card">
-      <h3 style="margin-bottom:10px">⚙️ إعدادات بوابة دفع Paymob وربط سكة (Sekka API)</h3>
+      <h3 style="margin-bottom:10px">إعدادات بوابة دفع Paymob وربط شحن سكة (Sekka)</h3>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
         <input id="pmKey" placeholder="Paymob API Key" />
         <input id="pmInt" placeholder="Paymob Integration ID" />
-        <input id="skKey" placeholder="Sekka Live API Key (sekka-eg.vercel.app)" />
+        <input id="skKey" placeholder="Sekka API Key (sekka-eg.vercel.app)" />
       </div>
-      <button class="btn btn-g" onclick="saveGateways()">حفظ مفاتيح الربط</button>
+      <button class="btn btn-g" onclick="saveGateways()">حفظ المفاتيح</button>
+    </div>
+  </div>
+
+  <!-- FULL USER DOSSIER & KYC MODAL -->
+  <div class="modal-bg" id="dossierModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 id="dosTitle">ملف التاجر الكامل</h3>
+        <button class="btn btn-o" onclick="document.getElementById('dossierModal').classList.remove('open')">إغلاق</button>
+      </div>
+      <div id="dosInfo" style="color:var(--m);font-size:13px;margin-bottom:10px"></div>
+      <h4 style="font-size:14px;color:var(--gold)">مستندات التحقق (البطاقة وجه وظهر + سيلفي بالبطاقة):</h4>
+      <div class="kyc-imgs" id="dosKyc"></div>
+      <h4 style="font-size:14px;color:var(--g2);margin-bottom:6px">سجل كل إجراءات المستخدم على المنصة:</h4>
+      <div id="dosLog" style="max-height:220px;overflow-y:auto;background:var(--bg);padding:10px;border-radius:10px;border:1px solid var(--b)"></div>
     </div>
   </div>
 
@@ -79,54 +105,82 @@
       if (document.getElementById('pinIn').value === '7474') {
         document.getElementById('lock').style.display = 'none';
         KARTO.pullFromCloud().then(st => { STATE = st; renderHQ(); });
-      } else alert('الرمز غير صحيح!');
+      } else alert('الرمز السري غير صحيح.');
     }
 
     function renderHQ() {
       const s = STATE.platformStats;
+      const pendingCount = STATE.users.filter(u => u.status === 'pending_review').length;
       document.getElementById('hqKpis').innerHTML = `
-        <div class="kpi"><small>صافي خزنتك (80% من الـ 1% + Pro + الثيمات)</small><strong class="num" style="color:var(--gold2)">${STATE.platformOwnerBalance.toLocaleString()} ج.م</strong></div>
-        <div class="kpi"><small>إجمالي مبيعات كل المتاجر (GMV)</small><strong class="num" style="color:var(--g2)">${s.totalGmv.toLocaleString()} ج.م</strong></div>
+        <div class="kpi"><small>صافي خزنتك (80% من 1% + Pro + الثيمات)</small><strong class="num" style="color:var(--gold)">${STATE.platformOwnerBalance.toLocaleString()} ج.م</strong></div>
+        <div class="kpi"><small>إجمالي المسجلين (بانتظار مراجعة KYC)</small><strong class="num">${STATE.users.length} (${pendingCount} معلق)</strong></div>
+        <div class="kpi"><small>إجمالي المبيعات (GMV)</small><strong class="num" style="color:var(--g2)">${s.totalGmv.toLocaleString()} ج.م</strong></div>
         <div class="kpi"><small>إجمالي الأوردرات</small><strong class="num">${s.totalOrders}</strong></div>
-        <div class="kpi"><small>مبيعات الثيمات الفخمة (500 ج.م)</small><strong class="num">${s.themeRevenue.toLocaleString()} ج.م</strong></div>
-        <div class="kpi"><small>اشتراكات Pro (1,000 ج.م/شهر)</small><strong class="num">${s.proRevenue.toLocaleString()} ج.م</strong></div>
+        <div class="kpi"><small>مبيعات الثيمات (500 ج.م)</small><strong class="num">${s.themeRevenue.toLocaleString()} ج.م</strong></div>
       `;
 
-      document.getElementById('hqStores').innerHTML = STATE.stores.map((st, i) => `
-        <tr>
-          <td><strong>${st.name}</strong></td>
-          <td>${st.ownerName}</td>
-          <td>${st.plan==='pro'?'👑 Pro':'مجانية (1%)'}</td>
-          <td class="num">${st.walletBalance} ج.م</td>
-          <td class="num">${st.referredBy || 'مباشر'}</td>
-          <td>${st.status==='active'?'🟢 نشط':'🔴 موقوف'}</td>
-          <td><button class="btn ${st.status==='active'?'btn-r':'btn-g'}" onclick="toggleStore(${i})">${st.status==='active'?'إيقاف':'تفعيل'}</button></td>
-        </tr>
-      `).join('');
+      document.getElementById('hqUsers').innerHTML = STATE.users.map((u, i) => {
+        const exp = u.approvedPlan === 'pro' && u.proExpiresAt ? new Date(u.proExpiresAt).toLocaleDateString('ar-EG') : '—';
+        const stLbl = u.status === 'approved' ? 'مفعّل' : (u.status === 'pending_review' ? 'قيد المراجعة (72h)' : 'موقوف/مرفوض');
+        return `<tr>
+          <td><strong>${u.name}</strong><br/><small style="color:var(--m)">${u.storeName} • ${u.email} • ${u.phone}</small></td>
+          <td>${u.authProvider === 'google' ? 'Google' : 'Email'}</td>
+          <td>${stLbl}</td>
+          <td><strong>${u.approvedPlan === 'pro' ? 'Pro (0%)' : (u.approvedPlan === 'free' ? 'عادية (1%)' : 'لم تُحدد')}</strong><br/><small class="num" style="color:var(--m)">الانتهاء: ${exp}</small></td>
+          <td><button class="btn btn-o" onclick="openDossier(${i})">عرض البطاقة والنشاط</button></td>
+          <td style="display:flex;gap:5px;flex-wrap:wrap">
+            <button class="btn btn-g" onclick="setPlan('${u.email}','approved','free')">تفعيل عادية (1%)</button>
+            <button class="btn btn-gold" onclick="setPlan('${u.email}','approved','pro',30)">تفعيل/تجديد Pro (30 يوم)</button>
+            <button class="btn btn-r" onclick="setPlan('${u.email}','suspended',null)">إيقاف</button>
+          </td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--m);padding:20px">لا يوجد تجار مسجلين بعد (قاعدة البيانات نظيفة 100% بدون داتا وهمية).</td></tr>';
 
-      document.getElementById('hqWithdrawals').innerHTML = (STATE.withdrawalRequests || []).map((w, i) => `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--b);gap:10px;flex-wrap:wrap">
-          <div><strong>${w.who}</strong> — <span class="num" style="color:var(--gold2)">${w.amount} ج.م</span><br/><small style="color:var(--m)">${w.account} • ${w.date} • ${w.status}</small></div>
-          ${w.status!=='تم التحويل'?`<button class="btn btn-g" onclick="approveWd(${i})">تأكيد التحويل ✓</button>`:'<span style="color:var(--g2)">تم التحويل ✓</span>'}
+      const wds = (STATE.withdrawalRequests || []).map((w, i) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--b)">
+          <div><strong>[سحب] ${w.who}</strong> — <span class="num" style="color:var(--gold)">${w.amount} ج.م</span> (${w.account}) • ${w.status}</div>
+          ${w.status!=='تم التحويل'?`<button class="btn btn-g" onclick="approveWd(${i})">تأكيد التحويل</button>`:''}
         </div>
-      `).join('') || '<p style="color:var(--m)">لا توجد طلبات سحب معلقة حالياً.</p>';
+      `).join('');
+      const dfys = (STATE.dfyRequests || []).map(d => `<div style="padding:8px 0;border-bottom:1px solid var(--b)"><strong>[جهّزلي متجري 3,000 ج.م]</strong> ${d.name} • ${d.date}</div>`).join('');
+      document.getElementById('hqReqs').innerHTML = (wds + dfys) || '<p style="color:var(--m)">لا توجد طلبات حالياً.</p>';
 
       document.getElementById('pmKey').value = (STATE.paymobConfig && STATE.paymobConfig.publicKey) || '';
       document.getElementById('pmInt').value = (STATE.paymobConfig && STATE.paymobConfig.integrationId) || '';
       document.getElementById('skKey').value = (STATE.paymobConfig && STATE.paymobConfig.sekkaApiKey) || '';
     }
 
-    function toggleStore(i) {
-      STATE.stores[i].status = STATE.stores[i].status === 'active' ? 'paused' : 'active';
-      KARTO.saveState(STATE); renderHQ();
+    function openDossier(i) {
+      const u = STATE.users[i];
+      document.getElementById('dosTitle').textContent = `ملف التاجر: ${u.name} (${u.storeName})`;
+      document.getElementById('dosInfo').innerHTML = `البريد: <strong>${u.email}</strong> | الهاتف: <strong>${u.phone}</strong> | طريقة الدخول: <strong>${u.authProvider}</strong> | الإحالة: <strong>${u.referredBy||'مباشر'}</strong> | تاريخ التسجيل: ${u.createdAt}`;
+      document.getElementById('dosKyc').innerHTML = [
+        ['وجه البطاقة الأمامي', u.kyc && u.kyc.idFront],
+        ['ظهر البطاقة الخلفي', u.kyc && u.kyc.idBack],
+        ['سيلفي بالبطاقة', u.kyc && u.kyc.selfieWithId]
+      ].map(([lbl, src]) => `<div><small style="display:block;color:var(--m);margin-bottom:4px">${lbl}</small>${src?`<a href="${src}" target="_blank"><img src="${src}" alt="${lbl}"/></a>`:'<p style="color:var(--m)">غير مرفوع</p>'}</div>`).join('');
+      document.getElementById('dosLog').innerHTML = (u.activityLog || []).map(l => `<div style="padding:5px 0;border-bottom:1px solid var(--b);font-size:12.5px"><span class="num" style="color:var(--m)">[${l.time}]</span> ${l.action}</div>`).join('');
+      document.getElementById('dossierModal').classList.add('open');
     }
-    function approveWd(i) {
-      STATE.withdrawalRequests[i].status = 'تم التحويل';
-      KARTO.saveState(STATE); renderHQ();
+
+    function setPlan(email, status, plan, days = 30) {
+      KARTO.adminSetUserPlan(email, status, plan, days);
+      STATE = KARTO.loadState(); renderHQ();
     }
+    function approveWd(i) { STATE.withdrawalRequests[i].status = 'تم التحويل'; KARTO.saveState(STATE); renderHQ(); }
     function saveGateways() {
       STATE.paymobConfig = { mode: 'live', publicKey: document.getElementById('pmKey').value.trim(), integrationId: document.getElementById('pmInt').value.trim(), sekkaApiKey: document.getElementById('skKey').value.trim() };
-      KARTO.saveState(STATE); alert('تم حفظ مفاتيح بوابة الدفع وشحن سكة بنجاح!');
+      KARTO.saveState(STATE); alert('تم حفظ المفاتيح بنجاح.');
+    }
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(STATE, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `karto-backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
+    }
+    function importBackup(e) {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { try { STATE = JSON.parse(r.result); KARTO.saveState(STATE); renderHQ(); alert('تم استعادة النسخة الاحتياطية بالكامل!'); } catch (_) { alert('ملف غير صالح.'); } };
+      r.readAsText(f);
     }
   </script>
 </body>
