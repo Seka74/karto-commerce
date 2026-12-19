@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متجر كارتو — معاينة وشراء فوري</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg:#0A0A0C; --s:#141418; --t:#F5F2EB; --m:#A39E93; --a:#C8A96A; --a2:#E5D3B3; --r:12px; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html, body { max-width:100%; overflow-x:clip; font-family:'Cairo',sans-serif; background:var(--bg); color:var(--t); line-height:1.6; }
+    .num { font-family:'Plus Jakarta Sans',sans-serif; direction:ltr; unicode-bidi:embed; }
+    .wrap { max-width:1180px; margin:0 auto; padding:0 16px; }
+
+    /* Live Theme Preview Bar */
+    .prev-bar { background:#0F172A; color:#fff; border-bottom:2px solid #F59E0B; padding:10px 16px; display:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:13px; position:sticky; top:0; z-index:90; }
+    .prev-bar select { padding:6px 10px; border-radius:8px; background:#1E293B; color:#fff; border:1px solid #475569; font-family:inherit; font-weight:700; }
+
+    /* Store Header */
+    .sh { border-bottom:1px solid rgba(128,128,128,.2); padding:14px 0; position:sticky; top:0; z-index:40; background:var(--bg); }
+    .sh-in { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .sbrand { display:flex; align-items:center; gap:10px; font-size:20px; font-weight:900; }
+    .slogo { width:38px; height:38px; border-radius:var(--r); background:var(--a); color:#000; display:grid; place-items:center; font-weight:900; }
+    .ssearch { flex:1; max-width:360px; min-width:160px; padding:8px 14px; border-radius:999px; border:1px solid rgba(128,128,128,.3); background:var(--s); color:var(--t); font-family:inherit; font-size:13.5px; }
+    .cart-btn { padding:9px 16px; border-radius:var(--r); background:var(--a); color:#000; border:none; font-family:inherit; font-weight:900; font-size:13.5px; cursor:pointer; }
+
+    /* Hero Layouts (Distinct per Theme!) */
+    .hero { margin:18px 0 28px; border-radius:calc(var(--r) + 6px); overflow:hidden; border:1px solid rgba(128,128,128,.22); background:var(--s); }
+    .hero-pad { padding:38px 28px; display:grid; grid-template-columns:1.1fr .9fr; gap:24px; align-items:center; }
+    .hero.center .hero-pad { grid-template-columns:1fr; text-align:center; padding:48px 24px; }
+    .hero.royal .hero-pad { background:radial-gradient(circle at top right, color-mix(in srgb, var(--a) 22%, transparent), transparent 65%); border-top:4px solid var(--a); }
+    .hero.neon .hero-pad { background:linear-gradient(135deg, rgba(0,229,255,.14), rgba(168,85,247,.16)); box-shadow:inset 0 0 40px rgba(0,229,255,.15); }
+    .hero.street .hero-pad { border:3px solid var(--a); }
+    .hero h1 { font-size:clamp(24px,3.6vw,40px); font-weight:900; line-height:1.25; margin-bottom:10px; }
+    .hero p { color:var(--m); font-size:15px; margin-bottom:18px; }
+    .hero-img { width:100%; height:240px; object-fit:cover; border-radius:var(--r); }
+
+    /* Categories */
+    .cats { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+    .cat { padding:6px 15px; border-radius:999px; border:1px solid rgba(128,128,128,.3); background:var(--s); color:var(--t); font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+    .cat.active { background:var(--a); color:#000; border-color:var(--a); }
+
+    /* Products Grid (Adapts to Theme Layout!) */
+    .pgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px; margin-bottom:44px; }
+    .pgrid.editorial { grid-template-columns:repeat(auto-fill,minmax(265px,1fr)); gap:22px; }
+    .pgrid.compact { grid-template-columns:repeat(auto-fill,minmax(195px,1fr)); gap:12px; }
+    .pcard { background:var(--s); border:1px solid rgba(128,128,128,.2); border-radius:var(--r); overflow:hidden; display:flex; flex-direction:column; transition:.2s; }
+    .pcard:hover { transform:translateY(-3px); border-color:var(--a); }
+    .pimg { width:100%; height:210px; object-fit:cover; }
+    .pgrid.editorial .pimg { height:270px; }
+    .pbody { padding:14px; flex:1; display:flex; flex-direction:column; gap:7px; }
+    .pbody h3 { font-size:15.5px; font-weight:800; }
+    .pprice { display:flex; align-items:center; gap:8px; font-size:17px; font-weight:900; color:var(--a); }
+    .pprice s { font-size:12.5px; color:var(--m); font-weight:600; }
+    .vars { display:flex; gap:5px; flex-wrap:wrap; }
+    .vchip { padding:3px 9px; border-radius:6px; border:1px solid rgba(128,128,128,.3); font-size:11.5px; font-weight:700; cursor:pointer; background:transparent; color:var(--t); }
+    .vchip.on { background:var(--a); color:#000; border-color:var(--a); }
+    .add-btn { margin-top:auto; width:100%; padding:10px; border-radius:var(--r); border:none; background:var(--a); color:#000; font-family:inherit; font-weight:900; font-size:13.5px; cursor:pointer; }
+
+    /* 1-Page Checkout Drawer */
+    .drawer-bg { position:fixed; inset:0; background:rgba(0,0,0,.72); display:none; justify-content:flex-start; z-index:95; }
+    .drawer-bg.open { display:flex; }
+    .drawer { width:100%; max-width:450px; background:var(--s); color:var(--t); height:100%; overflow-y:auto; padding:20px; border-left:1px solid rgba(128,128,128,.25); }
+    .citem { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px; border-radius:10px; background:var(--bg); margin-bottom:8px; font-size:13px; }
+    .field { margin-bottom:10px; }
+    .field label { display:block; font-size:12.5px; font-weight:700; margin-bottom:4px; color:var(--m); }
+    .field input, .field select { width:100%; padding:9px 12px; border-radius:10px; border:1px solid rgba(128,128,128,.32); background:var(--bg); color:var(--t); font-family:inherit; font-size:13.5px; }
+    .upsell { border:1.5px dashed var(--a); border-radius:12px; padding:10px 12px; margin:12px 0; font-size:12.5px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .ship-opt { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+    .sopt { padding:9px; border-radius:10px; border:1px solid rgba(128,128,128,.3); background:var(--bg); cursor:pointer; font-size:12px; font-weight:700; text-align:center; }
+    .sopt.on { border-color:var(--a); background:color-mix(in srgb, var(--a) 16%, transparent); }
+    .sum-box { background:var(--bg); border-radius:12px; padding:12px; font-size:13px; margin:12px 0; display:flex; flex-direction:column; gap:5px; }
+    .sum-row { display:flex; justify-content:space-between; }
+
+    @media (max-width:720px) { .hero-pad { grid-template-columns:1fr; } .hero-img { height:180px; } }
+  </style>
+</head>
+<body>
+  <div class="prev-bar" id="prevBar">
+    <div>👁️ <strong>وضع المعاينة الحية للثيم:</strong> <span id="prevName"></span></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <select id="themeSwitcher" onchange="switchPreviewTheme(this.value)"></select>
+      <a style="padding:6px 14px;border-radius:8px;background:#F59E0B;color:#000;font-weight:900" href="dashboard.html#themes">تفعيل الثيم (500 ج.م)</a>
+    </div>
+  </div>
+
+  <header class="sh">
+    <div class="wrap sh-in">
+      <div class="sbrand"><span class="slogo" id="sLogo">◆</span><span id="sName">متجر كارتو</span></div>
+      <input class="ssearch" id="sSearch" placeholder="ابحث عن منتج..." oninput="renderProducts()" />
+      <button class="cart-btn" onclick="openCart()">🛒 السلة (<span id="cartCount">0</span>)</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" id="heroBox">
+      <div class="hero-pad">
+        <div>
+          <span style="display:inline-block;padding:4px 12px;border-radius:999px;background:var(--a);color:#000;font-size:12px;font-weight:900;margin-bottom:10px" id="themeBadge">ثيم فخم</span>
+          <h1 id="hTitle">تشكيلة الشتاء الفاخرة</h1>
+          <p id="hSub">شحن سريع مع سكة خلال 24 ساعة ودفع عند الاستلام أو أونلاين.</p>
+          <button class="cart-btn" style="padding:11px 22px" onclick="document.getElementById('pGrid').scrollIntoView({behavior:'smooth'})">تسوّق الآن ↓</button>
+        </div>
+        <img class="hero-img" id="hImg" src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=900&q=80" alt="Store Hero" />
+      </div>
+    </section>
+
+    <div class="cats" id="catBar"></div>
+    <div class="pgrid" id="pGrid"></div>
+  </main>
+
+  <!-- 1-PAGE CHECKOUT DRAWER -->
+  <div class="drawer-bg" id="drawerBg">
+    <div class="drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h3 style="font-size:18px;font-weight:900">🛒 إتمام الطلب السريع (1-Page Checkout)</h3>
+        <button onclick="closeCart()" style="background:none;border:none;color:var(--t);font-size:20px;cursor:pointer">✕</button>
+      </div>
+      <div id="cartItems"></div>
+
+      <div class="upsell" id="upsellBox">
+        <div><strong>🔥 عرض خاص مع طلبك:</strong><br/>أضف عطر عود نوار بخصم 200 ج.م (580 ج.م فقط!)</div>
+        <button class="vchip on" onclick="addUpsell()">+ أضف</button>
+      </div>
+
+      <div style="display:flex;gap:6px;margin-bottom:12px">
+        <input id="coupIn" placeholder="كود خصم (مثال: WELCOME10)" style="flex:1;padding:8px 10px;border-radius:9px;border:1px solid rgba(128,128,128,.3);background:var(--bg);color:var(--t);font-family:inherit" />
+        <button class="vchip on" style="padding:0 14px" onclick="applyCoupon()">تطبيق</button>
+      </div>
+
+      <form onsubmit="submitOrder(event)">
+        <div class="field"><label>الاسم بالكامل</label><input id="oName" required placeholder="أحمد علي" /></div>
+        <div class="field"><label>رقم الموبايل (واتساب)</label><input id="oPhone" required placeholder="01xxxxxxxxx" /></div>
+        <div class="field">
+          <label>المحافظة</label>
+          <select id="oGov" onchange="updateSummary()"></select>
+        </div>
+        <div class="field"><label>العنوان بالتفصيل</label><input id="oAddr" required placeholder="الحي - الشارع - رقم العمارة" /></div>
+
+        <label style="display:block;font-size:12.5px;font-weight:700;color:var(--m);margin-bottom:5px">شركة الشحن</label>
+        <div class="ship-opt">
+          <div class="sopt on" id="shSekka" onclick="pickShip('sekka')">⚡ شحن سكة (Sekka)<br/><small>الأرخص والأسرع (35 ج.م)</small></div>
+          <div class="sopt" id="shBosta" onclick="pickShip('bosta')">🚚 شركة شحن (Bosta)<br/><small>شحن قياسي (55 ج.م)</small></div>
+        </div>
+
+        <label style="display:block;font-size:12.5px;font-weight:700;color:var(--m);margin-bottom:5px">طريقة الدفع</label>
+        <div class="ship-opt">
+          <div class="sopt on" id="pmCod" onclick="pickPay('COD')">💵 الدفع عند الاستلام</div>
+          <div class="sopt" id="pmCard" onclick="pickPay('Paymob')">💳 فيزا / ميزة / فوري</div>
+        </div>
+
+        <div class="sum-box" id="sumBox"></div>
+        <button class="add-btn" style="padding:12px;font-size:15px" type="submit">تأكيد الطلب الآن ✓</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="karto-core.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const storeSlug = params.get('store') || 'cairo-style';
+    let activeThemeId = params.get('theme') || '';
+    const isPreview = params.get('preview') === '1';
+
+    let STATE, STORE, activeCat = 'الكل', CART = [], APPLIED_COUPON = null, SHIP = 'sekka', PAY = 'COD';
+    const pickedVar = {};
+
+    function applyThemeVisuals(themeId) {
+      const th = KARTO.getTheme(themeId || STORE.themeId);
+      const r = document.documentElement.style;
+      r.setProperty('--bg', th.bg);
+      r.setProperty('--s', th.surface);
+      r.setProperty('--t', th.text);
+      r.setProperty('--m', th.muted);
+      r.setProperty('--a', activeThemeId ? th.accent : (STORE.customAccent || th.accent));
+      r.setProperty('--a2', th.accent2);
+      r.setProperty('--r', th.radius);
+
+      const hero = document.getElementById('heroBox');
+      hero.className = 'hero ' + th.heroStyle;
+      document.getElementById('hImg').style.display = th.heroStyle === 'center' ? 'none' : 'block';
+      document.getElementById('themeBadge').textContent = `${th.name} • ${th.niche}`;
+      document.getElementById('pGrid').className = 'pgrid ' + th.layout;
+
+      if (isPreview) {
+        document.getElementById('prevBar').style.display = 'flex';
+        document.getElementById('prevName').textContent = `${th.name} (${th.badge})`;
+      }
+    }
+
+    function switchPreviewTheme(id) {
+      activeThemeId = id;
+      applyThemeVisuals(id);
+    }
+
+    function renderCats() {
+      const cats = ['الكل', ...new Set(STORE.products.map(p => p.cat))];
+      document.getElementById('catBar').innerHTML = cats.map(c =>
+        `<button class="cat ${activeCat===c?'active':''}" onclick="activeCat='${c}';renderCats();renderProducts()">${c}</button>`
+      ).join('');
+    }
+
+    function renderProducts() {
+      const q = document.getElementById('sSearch').value.trim().toLowerCase();
+      const list = STORE.products.filter(p => (activeCat === 'الكل' || p.cat === activeCat) && (!q || p.name.toLowerCase().includes(q)));
+      document.getElementById('pGrid').innerHTML = list.map(p => {
+        const curV = pickedVar[p.id] || (p.variants && p.variants[0]) || 'قياسي';
+        return `<div class="pcard">
+          <img class="pimg" src="${p.img}" alt="${p.name}" />
+          <div class="pbody">
+            <small style="color:var(--m)">${p.cat} • متاح ${p.stock}</small>
+            <h3>${p.name}</h3>
+            <div class="pprice"><span class="num">${p.price} ج.م</span>${p.oldPrice?`<s class="num">${p.oldPrice} ج.م</s>`:''}</div>
+            ${p.variants ? `<div class="vars">${p.variants.map(v => `<button class="vchip ${curV===v?'on':''}" onclick="pickedVar['${p.id}']='${v}';renderProducts()">${v}</button>`).join('')}</div>` : ''}
+            <button class="add-btn" onclick="addToCart('${p.id}')">+ أضف للسلة</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function addToCart(pid) {
+      const p = STORE.products.find(x => x.id === pid);
+      if (!p) return;
+      const v = pickedVar[pid] || (p.variants && p.variants[0]) || 'قياسي';
+      const ex = CART.find(c => c.id === pid && c.variant === v);
+      if (ex) ex.qty++; else CART.push({ id: p.id, name: p.name, price: p.price, variant: v, qty: 1 });
+      updateCartUI();
+      openCart();
+    }
+
+    function addUpsell() {
+      CART.push({ id: 'upsell', name: 'عطر عود نوار 100ml (عرض Upsell)', price: 580, variant: '100ml', qty: 1 });
+      document.getElementById('upsellBox').style.display = 'none';
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      document.getElementById('cartCount').textContent = CART.reduce((a, b) => a + b.qty, 0);
+      document.getElementById('cartItems').innerHTML = CART.length ? CART.map((c, i) => `
+        <div class="citem">
+          <div><strong>${c.name}</strong><br/><small style="color:var(--m)">${c.variant} × ${c.qty}</small></div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <strong class="num">${c.price * c.qty} ج.م</strong>
+            <button onclick="CART.splice(${i},1);updateCartUI()" style="background:none;border:none;color:#EF4444;cursor:pointer">✕</button>
+          </div>
+        </div>
+      `).join('') : '<p style="color:var(--m);margin-bottom:12px">السلة فارغة — أضف منتجات أولاً.</p>';
+      updateSummary();
+    }
+
+    function applyCoupon() {
+      const code = document.getElementById('coupIn').value.trim().toUpperCase();
+      const c = (STORE.coupons || []).find(x => x.code.toUpperCase() === code && x.active);
+      if (!c) return alert('كود الخصم غير صالح أو منتهي.');
+      APPLIED_COUPON = c;
+      alert(`تم تفعيل كود الخصم ${c.code} بنجاح!`);
+      updateSummary();
+    }
+
+    function pickShip(s) {
+      SHIP = s;
+      document.getElementById('shSekka').classList.toggle('on', s === 'sekka');
+      document.getElementById('shBosta').classList.toggle('on', s === 'bosta');
+      updateSummary();
+    }
+    function pickPay(p) {
+      PAY = p;
+      document.getElementById('pmCod').classList.toggle('on', p === 'COD');
+      document.getElementById('pmCard').classList.toggle('on', p === 'Paymob');
+    }
+
+    function calcTotals() {
+      const subtotal = CART.reduce((a, b) => a + b.price * b.qty, 0);
+      let discount = 0;
+      if (APPLIED_COUPON && subtotal >= (APPLIED_COUPON.minOrder || 0)) {
+        discount = APPLIED_COUPON.type === 'percent' ? Math.round(subtotal * APPLIED_COUPON.value / 100) : APPLIED_COUPON.value;
+      }
+      const shipFee = SHIP === 'sekka' ? 35 : 55;
+      const total = Math.max(0, subtotal - discount + (subtotal ? shipFee : 0));
+      return { subtotal, discount, shipFee: subtotal ? shipFee : 0, total };
+    }
+
+    function updateSummary() {
+      const { subtotal, discount, shipFee, total } = calcTotals();
+      document.getElementById('sumBox').innerHTML = `
+        <div class="sum-row"><span>المجموع</span><strong class="num">${subtotal} ج.م</strong></div>
+        ${discount ? `<div class="sum-row" style="color:#10B981"><span>خصم الكوبون (${APPLIED_COUPON.code})</span><strong class="num">-${discount} ج.م</strong></div>` : ''}
+        <div class="sum-row"><span>الشحن (${SHIP==='sekka'?'سكة السريع':'بوسطة'})</span><strong class="num">${shipFee} ج.م</strong></div>
+        <div class="sum-row" style="font-size:16px;border-top:1px solid rgba(128,128,128,.25);padding-top:6px"><span>الإجمالي</span><strong class="num" style="color:var(--a)">${total} ج.م</strong></div>
+      `;
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      if (!CART.length) return alert('أضف منتج واحد على الأقل للسلة.');
+      const { subtotal, discount, shipFee, total } = calcTotals();
+      const res = KARTO.placeOrder(STORE.slug, {
+        customer: document.getElementById('oName').value.trim(),
+        phone: document.getElementById('oPhone').value.trim(),
+        gov: document.getElementById('oGov').value,
+        address: document.getElementById('oAddr').value.trim(),
+        items: CART, subtotal, discount, shippingFee: shipFee, total,
+        couponCode: APPLIED_COUPON ? APPLIED_COUPON.code : '',
+        shippingPartner: SHIP, paymentMethod: PAY
+      });
+      if (!res.ok) return alert(res.error);
+      CART = [];
+      APPLIED_COUPON = null;
+      closeCart();
+      updateCartUI();
+      alert(`✅ تم تأكيد طلبك رقم ${res.order.id}!\nبوليصة الشحن (${SHIP==='sekka'?'سكة':'شركة الشحن'}): ${res.order.awb}\nالإجمالي: ${total} ج.م\n(تم خصم عمولة المنصة ${res.order.platformFee} ج.م وتحويل نصيب الشريك ${res.order.affiliateShare} ج.م تلقائياً!)`);
+    }
+
+    function openCart() { document.getElementById('drawerBg').classList.add('open'); }
+    function closeCart() { document.getElementById('drawerBg').classList.remove('open'); }
+
+    KARTO.pullFromCloud().then(st => {
+      STATE = st;
+      STORE = st.stores.find(s => s.slug === storeSlug) || st.stores[0];
+      document.title = STORE.name + ' — متجر كارتو';
+      document.getElementById('sName').textContent = STORE.name;
+      document.getElementById('sLogo').textContent = STORE.logoEmoji || '◆';
+      document.getElementById('hTitle').textContent = STORE.heroTitle;
+      document.getElementById('hSub').textContent = STORE.heroSub;
+      document.getElementById('oGov').innerHTML = KARTO.GOVS.map(g => `<option value="${g.name}">${g.name}</option>`).join('');
+      document.getElementById('themeSwitcher').innerHTML = KARTO.THEMES.map(t => `<option value="${t.id}" ${(activeThemeId||STORE.themeId)===t.id?'selected':''}>${t.name} (${t.badge})</option>`).join('');
+      applyThemeVisuals(activeThemeId || STORE.themeId);
+      renderCats();
+      renderProducts();
+      updateCartUI();
+    });
+  </script>
+</body>
+</html>
