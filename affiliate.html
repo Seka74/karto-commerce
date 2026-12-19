@@ -4,17 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>بوابة الميديا بايرز والبلوجرز (20% عمولة تلقائية) — كارتو</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg:#080B12; --s:#101521; --s2:#171F30; --b:rgba(255,255,255,.09); --t:#F8FAFC; --m:#94A3B8; --g:#10B981; --g2:#34D399; --gold:#F59E0B; --gold2:#FDE047; }
+    :root { --bg:#070A10; --s:#0F1420; --b:rgba(255,255,255,.09); --t:#F8FAFC; --m:#94A3B8; --g:#10B981; --g2:#34D399; --gold:#EAB308; }
     * { box-sizing:border-box; margin:0; padding:0; }
-    html, body { max-width:100%; overflow-x:clip; font-family:'Cairo',sans-serif; background:var(--bg); color:var(--t); line-height:1.65; }
+    html, body { max-width:100%; overflow-x:clip; font-family:'IBM Plex Sans Arabic',sans-serif; background:var(--bg); color:var(--t); line-height:1.65; }
+    h1, h2, h3 { font-family:'Alexandria',sans-serif; }
     .num { font-family:'Plus Jakarta Sans',sans-serif; direction:ltr; unicode-bidi:embed; }
-    .wrap { max-width:1100px; margin:0 auto; padding:22px 16px 60px; }
+    .wrap { max-width:1080px; margin:0 auto; padding:22px 16px 60px; }
     .top { background:var(--s); border:1px solid var(--b); border-radius:18px; padding:18px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px; }
-    .btn { padding:9px 16px; border-radius:10px; border:1px solid transparent; font-family:inherit; font-weight:800; font-size:13.5px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+    .btn { padding:9px 16px; border-radius:10px; border:1px solid transparent; font-family:inherit; font-weight:700; font-size:13.5px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
     .btn-g { background:var(--g); color:#04120D; }
-    .btn-gold { background:var(--gold); color:#140B02; }
+    .btn-gold { background:var(--gold); color:#09090B; }
     .btn-o { background:rgba(255,255,255,.06); border-color:var(--b); color:#fff; }
     .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:18px; }
     .kpi { background:var(--s); border:1px solid var(--b); border-radius:16px; padding:16px; }
@@ -23,8 +24,8 @@
     .card { background:var(--s); border:1px solid var(--b); border-radius:18px; padding:20px; margin-bottom:16px; }
     .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
     .field { margin-bottom:10px; }
-    .field label { display:block; font-size:12.5px; color:var(--m); font-weight:700; margin-bottom:4px; }
-    .field input, .field select { width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,.14); background:var(--bg); color:#fff; font-family:inherit; font-size:14px; }
+    .field label { display:block; font-size:12.5px; color:#CBD5E1; font-weight:600; margin-bottom:4px; }
+    .field input, .field select { width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,.15); background:var(--bg); color:#fff; font-family:inherit; font-size:14px; }
     .link-box { background:var(--bg); border:1.5px dashed var(--g); border-radius:12px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
   </style>
 </head>
@@ -32,110 +33,102 @@
   <div class="wrap">
     <div class="top">
       <div>
-        <h1 style="font-size:22px;color:var(--gold2)">💰 بوابة الميديا بايرز والبلوجرز — كارتو (Karto)</h1>
-        <p style="font-size:13px;color:var(--m)">شارك لينكك الخاص واكسب <strong>20% تلقائياً</strong> من كل عمولة 1% أو اشتراك Pro لكل تاجر يسجّل من طرفك مدى الحياة!</p>
+        <h1 style="font-size:21px;color:var(--gold)">بوابة الميديا بايرز والبلوجرز — كارتو (Karto)</h1>
+        <p style="font-size:13px;color:var(--m)">شارك رابط الإحالة الخاص بك وتابع الزوار والمبيعات لحظياً — يتحوّل لحسابك <strong>20% تلقائياً</strong> من كل عمولة 1% ومن كل اشتراك Pro.</p>
       </div>
       <div style="display:flex;gap:8px;align-items:center">
-        <select id="affSel" onchange="selectAff(this.value)" style="padding:8px 12px;border-radius:10px;background:var(--bg);color:#fff;border:1px solid var(--b);font-family:inherit;font-weight:700"></select>
-        <a class="btn btn-o" href="index.html">← الرئيسية</a>
+        <select id="affSel" onchange="selectAff(this.value)" style="display:none;padding:8px 12px;border-radius:10px;background:var(--bg);color:#fff;border:1px solid var(--b);font-family:inherit;font-weight:700"></select>
+        <a class="btn btn-o" href="index.html">العودة للرئيسية</a>
       </div>
     </div>
 
-    <div class="kpis" id="affKpis"></div>
-
-    <div class="card">
-      <h3 style="margin-bottom:10px">🔗 رابط الإحالة الخاص بك (يتتبع الزوار والتجار والمبيعات أوتوماتيك)</h3>
-      <div class="link-box">
-        <code class="num" id="refLink" style="color:var(--g2);font-size:14px;word-break:break-all"></code>
-        <button class="btn btn-g" onclick="copyRef()">نسخ الرابط</button>
-      </div>
-    </div>
-
-    <div class="grid2">
+    <div id="affDashboard" style="display:none">
+      <div class="kpis" id="affKpis"></div>
       <div class="card">
-        <h3 style="margin-bottom:12px">🏦 سحب أرباحك التلقائية (الـ 20%)</h3>
-        <div class="field"><label>المبلغ المراد سحبه (ج.م)</label><input id="wAmt" type="number" value="200" /></div>
-        <div class="field">
-          <label>وسيلة الاستلام</label>
-          <select id="wMeth"><option>InstaPay</option><option>Vodafone Cash</option><option>تحويل بنكي</option></select>
+        <h3 style="margin-bottom:10px;font-size:16px">رابط الإحالة الخاص بك</h3>
+        <div class="link-box">
+          <code class="num" id="refLink" style="color:var(--g2);font-size:14px;word-break:break-all"></code>
+          <button class="btn btn-g" onclick="copyRef()">نسخ الرابط</button>
         </div>
-        <div class="field"><label>الرقم أو عنوان إنستاباي</label><input id="wAcc" placeholder="user@instapay أو 010xxxxxxxx" /></div>
-        <button class="btn btn-gold" style="width:100%" onclick="withdrawAff()">تأكيد سحب الأرباح</button>
       </div>
 
-      <div class="card">
-        <h3 style="margin-bottom:12px">➕ تسجيل حساب ميديا باير / بلوجر جديد</h3>
-        <div class="field"><label>الاسم</label><input id="naName" placeholder="مثال: سارة ميديا" /></div>
-        <div class="field"><label>كود الإحالة المطلوب (إنجليزي)</label><input id="naCode" placeholder="مثال: SARA2026" /></div>
-        <div class="field"><label>البريد الإلكتروني</label><input id="naEmail" placeholder="sara@media.eg" /></div>
-        <button class="btn btn-g" style="width:100%" onclick="createAff()">إنشاء حسابي واستلام اللينك فوراً</button>
+      <div class="grid2">
+        <div class="card">
+          <h3 style="margin-bottom:12px;font-size:16px">سحب أرباحك التلقائية (الـ 20%)</h3>
+          <div class="field"><label>المبلغ المراد سحبه (ج.م)</label><input id="wAmt" type="number" /></div>
+          <div class="field"><label>وسيلة الاستلام</label><select id="wMeth"><option>InstaPay</option><option>Vodafone Cash</option><option>تحويل بنكي</option></select></div>
+          <div class="field"><label>الرقم أو عنوان إنستاباي</label><input id="wAcc" placeholder="user@instapay أو 010xxxxxxxx" /></div>
+          <button class="btn btn-gold" style="width:100%" onclick="withdrawAff()">تأكيد سحب الأرباح</button>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:10px;font-size:16px">سجل العمولات التلقائية</h3>
+          <div id="affHist"></div>
+        </div>
       </div>
     </div>
 
     <div class="card">
-      <h3 style="margin-bottom:10px">📜 سجل العمولات التلقائية (20% من كل أوردر ومن كل اشتراك Pro)</h3>
-      <div id="affHist"></div>
+      <h3 style="margin-bottom:12px;font-size:17px">تسجيل حساب ميديا باير / بلوجر جديد</h3>
+      <div class="grid2">
+        <div class="field"><label>الاسم بالكامل</label><input id="naName" placeholder="الاسم" /></div>
+        <div class="field"><label>كود الإحالة المطلوب (إنجليزي بدون مسافات)</label><input id="naCode" placeholder="مثال: AHMED2026" /></div>
+        <div class="field"><label>البريد الإلكتروني</label><input id="naEmail" type="email" placeholder="name@email.com" /></div>
+        <div class="field"><label>حساب استلام الأرباح (إنستاباي / فودافون كاش)</label><input id="naPay" placeholder="010xxxxxxxx" /></div>
+      </div>
+      <button class="btn btn-g" onclick="createAff()">إنشاء الحساب واستلام رابط الإحالة فوراً</button>
     </div>
   </div>
 
   <script src="karto-core.js"></script>
   <script>
     let STATE, AFF;
-
-    function selectAff(code) {
-      AFF = STATE.affiliates.find(a => a.code === code) || STATE.affiliates[0];
-      renderAff();
-    }
+    function selectAff(code) { AFF = STATE.affiliates.find(a => a.code === code) || STATE.affiliates[0]; renderAff(); }
 
     function renderAff() {
-      document.getElementById('affSel').innerHTML = STATE.affiliates.map(a => `<option value="${a.code}" ${a.code===AFF.code?'selected':''}>${a.name} (${a.code})</option>`).join('');
+      const sel = document.getElementById('affSel');
+      if (!STATE.affiliates.length) {
+        document.getElementById('affDashboard').style.display = 'none';
+        sel.style.display = 'none';
+        return;
+      }
+      if (!AFF) AFF = STATE.affiliates[0];
+      sel.style.display = 'inline-block';
+      sel.innerHTML = STATE.affiliates.map(a => `<option value="${a.code}" ${a.code===AFF.code?'selected':''}>${a.name} (${a.code})</option>`).join('');
+      document.getElementById('affDashboard').style.display = 'block';
       const base = location.href.replace(/affiliate\.html.*$/, 'index.html');
       document.getElementById('refLink').textContent = `${base}?ref=${AFF.code}`;
       document.getElementById('wAcc').value = AFF.payoutAccount || '';
 
       document.getElementById('affKpis').innerHTML = `
-        <div class="kpi"><small>عدد الزوار من اللينك (Clicks)</small><strong class="num">${AFF.clicks}</strong></div>
-        <div class="kpi"><small>التجار المسجلين من طرفك</small><strong class="num" style="color:var(--g2)">${AFF.signups} متجر</strong></div>
+        <div class="kpi"><small>الزوار من الرابط (Clicks)</small><strong class="num">${AFF.clicks}</strong></div>
+        <div class="kpi"><small>التجار المسجلين من طرفك</small><strong class="num" style="color:var(--g2)">${AFF.signups}</strong></div>
         <div class="kpi"><small>إجمالي مبيعات تجارك (GMV)</small><strong class="num">${AFF.referredGmv.toLocaleString()} ج.م</strong></div>
-        <div class="kpi"><small>رصيدك القابل للسحب (20% تلقائي)</small><strong class="num" style="color:var(--gold2)">${AFF.earnedBalance} ج.م</strong></div>
+        <div class="kpi"><small>رصيدك القابل للسحب (20%)</small><strong class="num" style="color:var(--gold)">${AFF.earnedBalance} ج.م</strong></div>
       `;
-
       document.getElementById('affHist').innerHTML = (AFF.history || []).map(h => `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--b);font-size:13.5px">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--b);font-size:13px">
           <div><strong>${h.desc}</strong><br/><small class="num" style="color:var(--m)">${h.date}</small></div>
           <strong class="num" style="color:var(--g2)">+${h.amount} ج.م</strong>
         </div>
-      `).join('') || '<p style="color:var(--m)">لا توجد عمولات مسجلة بعد.</p>';
+      `).join('') || '<p style="color:var(--m);font-size:13px">لا توجد عمولات مسجلة بعد.</p>';
     }
 
-    function copyRef() {
-      navigator.clipboard.writeText(document.getElementById('refLink').textContent).catch(()=>{});
-      alert('✅ تم نسخ رابط الإحالة الخاص بك! أي تاجر يدخل منه ويتسجّل هيتحولك 20% تلقائياً من عمولة كل أوردر.');
-    }
-
+    function copyRef() { navigator.clipboard.writeText(document.getElementById('refLink').textContent).catch(()=>{}); alert('تم نسخ رابط الإحالة بنجاح.'); }
     function withdrawAff() {
-      const amt = Number(document.getElementById('wAmt').value);
-      const acc = document.getElementById('wAcc').value.trim();
-      if (!amt || amt > AFF.earnedBalance || !acc) return alert('تأكد من الرصيد المتاح وبيانات الحساب.');
+      const amt = Number(document.getElementById('wAmt').value), acc = document.getElementById('wAcc').value.trim();
+      if (!amt || amt > AFF.earnedBalance || !acc) return alert('تحقق من الرصيد وحساب الاستلام.');
       AFF.earnedBalance = +(AFF.earnedBalance - amt).toFixed(2);
-      AFF.withdrawnTotal = +(AFF.withdrawnTotal + amt).toFixed(2);
-      STATE.withdrawalRequests.unshift({ id: 'AFF-' + Date.now().toString().slice(-4), who: `شريك Affiliate: ${AFF.name} (${AFF.code})`, amount: amt, account: `${document.getElementById('wMeth').value} - ${acc}`, date: new Date().toLocaleDateString('ar-EG'), status: 'قيد التحويل' });
-      KARTO.saveState(STATE); renderAff(); alert('✅ تم إرسال طلب سحب عمولاتك بنجاح!');
+      STATE.withdrawalRequests.unshift({ id: 'AFF-' + Date.now().toString().slice(-4), who: `Affiliate: ${AFF.name} (${AFF.code})`, amount: amt, account: `${document.getElementById('wMeth').value} - ${acc}`, date: new Date().toLocaleDateString('ar-EG'), status: 'قيد التحويل' });
+      KARTO.saveState(STATE); renderAff(); alert('تم إرسال طلب سحب الأرباح بنجاح.');
     }
-
     function createAff() {
-      const name = document.getElementById('naName').value.trim();
-      const code = document.getElementById('naCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-      const email = document.getElementById('naEmail').value.trim();
+      const name = document.getElementById('naName').value.trim(), code = document.getElementById('naCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''), email = document.getElementById('naEmail').value.trim(), payoutAccount = document.getElementById('naPay').value.trim();
       if (!name || !code) return alert('اكتب الاسم وكود الإحالة.');
-      if (STATE.affiliates.some(a => a.code === code)) return alert('الكود مستخدم بالفعل، اختر كوداً آخر.');
-      const n = { code, name, email, method: 'InstaPay', payoutAccount: '', clicks: 0, signups: 0, referredGmv: 0, earnedBalance: 0, withdrawnTotal: 0, history: [] };
-      STATE.affiliates.unshift(n);
-      KARTO.saveState(STATE);
-      AFF = n; renderAff(); alert(`🎉 تم إنشاء حسابك! كودك هو ${code}`);
+      if (STATE.affiliates.some(a => a.code === code)) return alert('هذا الكود مستخدم بالفعل.');
+      const n = { code, name, email, payoutAccount, clicks: 0, signups: 0, referredGmv: 0, earnedBalance: 0, withdrawnTotal: 0, history: [] };
+      STATE.affiliates.unshift(n); KARTO.saveState(STATE); AFF = n; renderAff();
     }
-
-    KARTO.pullFromCloud().then(st => { STATE = st; AFF = st.affiliates[0]; renderAff(); });
+    KARTO.pullFromCloud().then(st => { STATE = st; renderAff(); });
   </script>
 </body>
 </html>
