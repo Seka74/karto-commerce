@@ -124,14 +124,21 @@
             <div class="grid2">
               <div class="field"><label>اسم المتجر / البراند</label><input id="rStore" required placeholder="مثال: دار النخبة" /></div>
               <div class="field">
+                <label>رابط متجرك المخصص (بالإنجليزي)</label>
+                <input id="rSlug" required placeholder="مثال: dar-elnokhba" oninput="updateSlugPreview(this.value)" style="direction:ltr;text-align:left" />
+                <small id="slugPrev" style="color:var(--g);font-size:11.5px;display:block;margin-top:3px;direction:ltr;text-align:left">...store.html?store=your-brand</small>
+              </div>
+            </div>
+            <div class="grid2">
+              <div class="field">
                 <label>الباقة المطلوبة عند التفعيل</label>
                 <select id="rPlan">
                   <option value="free">الباقة العادية (مجاناً + 1% للأوردر)</option>
                   <option value="pro">باقة Pro (1,000 ج.م/شهر — بعد التواصل والدفع)</option>
                 </select>
               </div>
+              <div class="field"><label>كود الميديا باير / البلوجر (إن وجد)</label><input id="rRef" placeholder="اختياري" /></div>
             </div>
-            <div class="field"><label>كود الميديا باير / البلوجر (إن وجد)</label><input id="rRef" placeholder="اختياري" /></div>
 
             <div class="grid2">
               <div class="field">
@@ -333,6 +340,11 @@
       hintEl.textContent = `وضع التجربة (قبل ربط Worker): كودك المؤقت هو ${code}`;
     }
 
+    function updateSlugPreview(val) {
+      const clean = (val || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+      document.getElementById('slugPrev').textContent = 'seka74.github.io/karto-commerce/store.html?store=' + (clean || 'your-brand');
+    }
+
     function handleRegister(e) {
       e.preventDefault();
       const isGoogle = authProvider === 'google';
@@ -350,6 +362,7 @@
         email: document.getElementById('rEmail').value,
         password: document.getElementById('rPass').value,
         storeName: document.getElementById('rStore').value,
+        storeSlug: document.getElementById('rSlug').value,
         requestedPlan: document.getElementById('rPlan').value,
         referredBy: document.getElementById('rRef').value,
         authProvider,
