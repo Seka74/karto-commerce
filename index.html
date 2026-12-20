@@ -3,84 +3,104 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>كارتو (Karto) — منصة التجارة الإلكترونية الذكية في مصر والخليج</title>
+  <title>دُكّانك (Dukkanak) — افتح متجرك الإلكتروني الاحترافي مجاناً</title>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg:#070A10; --s:#0F1420; --s2:#161E2E; --b:rgba(255,255,255,.09); --t:#F8FAFC; --m:#94A3B8; --g:#10B981; --g2:#34D399; --gold:#EAB308; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    html, body { max-width:100%; overflow-x:clip; font-family:'IBM Plex Sans Arabic',sans-serif; background:var(--bg); color:var(--t); line-height:1.7; scroll-behavior:smooth; }
+    /* GENUINELY DISTINCT LIGHT MODE (Mint-Alabaster + Deep Teal + Terracotta) */
+    :root {
+      --bg:#F4FAF7; --s:#FFFFFF; --s2:#E8F4EF; --b:#D0E4DC;
+      --t:#0F172A; --m:#475569; --g:#0D9488; --g2:#0F766E; --gold:#EA580C;
+      --btn-t:#FFFFFF; --gold-t:#FFFFFF; --foot:#0B1E1C; --sh:0 8px 28px rgba(13,148,136,.07);
+    }
+    /* GENUINELY DISTINCT DARK MODE (Obsidian Navy + Champagne Gold + Electric Cyan) */
+    body.dark {
+      --bg:#060913; --s:#0E1526; --s2:#162038; --b:rgba(234,179,8,.16);
+      --t:#F8FAFC; --m:#94A3B8; --g:#EAB308; --g2:#FDE047; --gold:#06B6D4;
+      --btn-t:#09090B; --gold-t:#060913; --foot:#04060D; --sh:0 12px 36px rgba(0,0,0,.45);
+    }
+    * { box-sizing:border-box; margin:0; padding:0; scrollbar-width:thin; scrollbar-color:var(--g) var(--bg); }
+    ::-webkit-scrollbar { width:9px; height:9px; }
+    ::-webkit-scrollbar-track { background:var(--bg); }
+    ::-webkit-scrollbar-thumb { background:linear-gradient(180deg,var(--g),var(--gold)); border-radius:999px; border:2px solid var(--bg); }
+    html, body { max-width:100%; overflow-x:clip; font-family:'IBM Plex Sans Arabic',sans-serif; background:var(--bg); color:var(--t); line-height:1.7; scroll-behavior:smooth; transition:background .25s, color .25s; }
     h1, h2, h3 { font-family:'Alexandria',sans-serif; }
     a { color:inherit; text-decoration:none; }
     .num { font-family:'Plus Jakarta Sans',sans-serif; direction:ltr; unicode-bidi:embed; }
     .wrap { max-width:1200px; margin:0 auto; padding:0 18px; }
 
-    .nav { position:sticky; top:0; z-index:50; background:rgba(7,10,16,.9); backdrop-filter:blur(14px); border-bottom:1px solid var(--b); }
-    .nav-in { display:flex; align-items:center; justify-content:space-between; height:68px; gap:12px; }
+    .nav { position:sticky; top:0; z-index:50; background:color-mix(in srgb, var(--s) 90%, transparent); backdrop-filter:blur(14px); border-bottom:1px solid var(--b); }
+    .nav-in { display:flex; align-items:center; justify-content:space-between; height:68px; gap:10px; }
     .brand { display:flex; align-items:center; gap:10px; font-family:'Alexandria',sans-serif; font-weight:900; font-size:21px; }
-    .mark { width:36px; height:36px; border-radius:10px; background:var(--g); color:#04120D; display:grid; place-items:center; font-weight:900; }
-    .nav-links { display:flex; gap:22px; font-size:14px; font-weight:600; color:var(--m); }
-    .nav-links a:hover { color:#fff; }
+    .mark { width:36px; height:36px; border-radius:10px; background:var(--g); color:var(--btn-t); display:grid; place-items:center; font-weight:900; }
+    .nav-links { display:flex; gap:20px; font-size:14px; font-weight:600; color:var(--m); }
+    .nav-links a:hover { color:var(--g); }
     .nav-act { display:flex; gap:8px; align-items:center; }
 
-    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 18px; border-radius:10px; font-family:inherit; font-weight:700; font-size:13.5px; border:1px solid transparent; cursor:pointer; transition:.18s; white-space:nowrap; }
-    .btn-primary { background:var(--g); color:#04120D; }
-    .btn-primary:hover { filter:brightness(1.08); }
-    .btn-gold { background:var(--gold); color:#09090B; }
-    .btn-ghost { background:rgba(255,255,255,.05); border-color:var(--b); color:#F8FAFC; }
-    .btn-ghost:hover { border-color:var(--g); color:var(--g2); }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:10px 18px; border-radius:999px; font-family:inherit; font-weight:700; font-size:13.5px; border:1px solid transparent; cursor:pointer; transition:.18s; white-space:nowrap; }
+    .btn-primary { background:var(--g); color:var(--btn-t); }
+    .btn-gold { background:var(--gold); color:var(--gold-t); }
+    .btn-ghost { background:var(--s2); border-color:var(--b); color:var(--t); }
+    .btn-ghost:hover { border-color:var(--g); color:var(--g); }
 
-    .ref-banner { background:rgba(16,185,129,.15); border-bottom:1px solid rgba(16,185,129,.35); padding:8px 16px; text-align:center; font-size:13px; font-weight:700; color:#D1FAE5; display:none; }
+    .ref-banner { background:var(--g); color:var(--btn-t); padding:8px 16px; text-align:center; font-size:13px; font-weight:700; display:none; }
 
-    .hero { padding:68px 0 56px; position:relative; }
-    .hero-grid { display:grid; grid-template-columns:1.15fr .85fr; gap:36px; align-items:center; }
-    .eyebrow { display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:rgba(16,185,129,.12); border:1px solid rgba(16,185,129,.32); color:var(--g2); font-size:12.5px; font-weight:700; margin-bottom:16px; }
-    .hero h1 { font-size:clamp(30px,4.3vw,48px); font-weight:900; line-height:1.25; margin-bottom:16px; }
-    .hero h1 span { color:var(--g2); }
-    .hero p { font-size:15.5px; color:#CBD5E1; margin-bottom:24px; max-width:590px; }
-    .hero-btns { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:26px; }
-    .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; max-width:560px; }
-    .kpi { background:var(--s); border:1px solid var(--b); border-radius:14px; padding:14px; }
-    .kpi strong { display:block; font-size:20px; color:#fff; }
+    .hero { padding:64px 0 54px; }
+    .hero-grid { display:grid; grid-template-columns:1.15fr .85fr; gap:34px; align-items:center; }
+    .eyebrow { display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:var(--s2); border:1px solid var(--b); color:var(--g); font-size:12.5px; font-weight:700; margin-bottom:14px; }
+    .hero h1 { font-size:clamp(30px,4.2vw,48px); font-weight:900; line-height:1.25; margin-bottom:14px; }
+    .hero h1 span { color:var(--g); }
+    .hero p { font-size:15.5px; color:var(--m); margin-bottom:22px; max-width:580px; }
+    .hero-btns { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:24px; }
+    .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; max-width:540px; }
+    .kpi { background:var(--s); border:1px solid var(--b); border-radius:14px; padding:14px; box-shadow:var(--sh); }
+    .kpi strong { display:block; font-size:20px; color:var(--g); }
     .kpi span { font-size:12px; color:var(--m); font-weight:600; }
 
-    .hero-panel { background:var(--s); border:1px solid rgba(255,255,255,.12); border-radius:20px; padding:22px; display:flex; flex-direction:column; gap:14px; }
-    .hp-row { background:var(--bg); border:1px solid var(--b); border-radius:14px; padding:14px 16px; display:flex; align-items:flex-start; gap:12px; }
-    .hp-ic { width:38px; height:38px; border-radius:10px; background:rgba(16,185,129,.14); color:var(--g2); display:grid; place-items:center; flex-shrink:0; }
-    .hp-ic.gold { background:rgba(234,179,8,.16); color:var(--gold); }
+    .hero-panel { background:var(--s); border:1px solid var(--b); border-radius:22px; padding:22px; box-shadow:var(--sh); display:flex; flex-direction:column; gap:12px; }
+    .hp-row { background:var(--bg); border:1px solid var(--b); border-radius:14px; padding:14px; display:flex; align-items:flex-start; gap:12px; }
+    .hp-ic { width:38px; height:38px; border-radius:10px; background:var(--s2); color:var(--g); display:grid; place-items:center; flex-shrink:0; }
 
-    section { padding:60px 0; }
-    .sec-head { text-align:center; max-width:740px; margin:0 auto 34px; }
-    .sec-head h2 { font-size:clamp(24px,3.1vw,34px); font-weight:900; margin-bottom:8px; }
+    section { padding:58px 0; }
+    .sec-head { text-align:center; max-width:740px; margin:0 auto 32px; }
+    .sec-head h2 { font-size:clamp(24px,3vw,34px); font-weight:900; margin-bottom:8px; }
     .sec-head p { color:var(--m); font-size:15px; }
 
-    .filter-bar { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:24px; }
+    .dual-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; }
+    .dual-card { background:var(--s); border:1px solid var(--b); border-radius:20px; padding:26px; box-shadow:var(--sh); display:flex; flex-direction:column; gap:12px; }
+    .dual-card.feat { border:2px solid var(--g); }
+
+    .steps-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+    .step-card { background:var(--s); border:1px solid var(--b); border-radius:18px; padding:22px; box-shadow:var(--sh); }
+    .step-n { width:34px; height:34px; border-radius:999px; background:var(--g); color:var(--btn-t); display:grid; place-items:center; font-weight:900; margin-bottom:10px; }
+
+    .filter-bar { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:22px; }
     .fbtn { padding:8px 16px; border-radius:999px; background:var(--s); border:1px solid var(--b); color:var(--m); font-family:inherit; font-weight:700; font-size:13px; cursor:pointer; }
-    .fbtn.active { background:var(--g); color:#04120D; border-color:var(--g); }
+    .fbtn.active { background:var(--g); color:var(--btn-t); border-color:var(--g); }
 
     .theme-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(275px,1fr)); gap:16px; }
-    .tcard { background:var(--s); border:1px solid var(--b); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; transition:.2s; }
-    .tcard:hover { transform:translateY(-3px); border-color:rgba(234,179,8,.5); }
-    .tprev { height:152px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; }
+    .tcard { background:var(--s); border:1px solid var(--b); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; box-shadow:var(--sh); transition:.2s; }
+    .tcard:hover { transform:translateY(-3px); border-color:var(--g); }
+    .tprev { height:150px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; }
     .tprev-mini { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:8px; }
-    .tprev-mini div { height:42px; }
+    .tprev-mini div { height:40px; }
     .tbadge { padding:3px 10px; border-radius:999px; font-size:11px; font-weight:800; }
     .tbody { padding:14px 16px 16px; flex:1; display:flex; flex-direction:column; gap:8px; }
     .tacts { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:auto; padding-top:8px; }
 
-    .feat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:15px; }
-    .fcard { background:var(--s); border:1px solid var(--b); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:8px; }
-    .fcard.hot { border-color:rgba(234,179,8,.45); }
-    .fcard-ic { width:40px; height:40px; border-radius:10px; background:rgba(16,185,129,.12); color:var(--g2); display:grid; place-items:center; }
-
-    .price-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:18px; max-width:1020px; margin:0 auto; }
-    .pcard { background:var(--s); border:1px solid var(--b); border-radius:20px; padding:26px 22px; display:flex; flex-direction:column; gap:14px; }
+    .price-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:18px; max-width:1040px; margin:0 auto; }
+    .pcard { background:var(--s); border:1px solid var(--b); border-radius:20px; padding:26px 22px; display:flex; flex-direction:column; gap:14px; box-shadow:var(--sh); }
     .pcard.pro { border:2px solid var(--gold); }
-    .price-num { font-size:32px; font-weight:900; color:var(--g2); }
+    .price-num { font-size:32px; font-weight:900; color:var(--g); }
     .pcard.pro .price-num { color:var(--gold); }
-    .plist { list-style:none; display:flex; flex-direction:column; gap:9px; font-size:13.5px; color:#E2E8F0; }
+    .plist { list-style:none; display:flex; flex-direction:column; gap:9px; font-size:13.5px; color:var(--t); }
     .plist li { display:flex; align-items:center; gap:8px; }
 
-    footer { border-top:1px solid var(--b); padding:28px 0; text-align:center; color:var(--m); font-size:13px; }
+    .faq-list { max-width:820px; margin:0 auto; display:flex; flex-direction:column; gap:10px; }
+    details.faq { background:var(--s); border:1px solid var(--b); border-radius:14px; padding:14px 18px; }
+    details.faq summary { font-weight:800; cursor:pointer; font-size:15px; }
+    details.faq p { margin-top:8px; color:var(--m); font-size:14px; }
+
+    footer { background:var(--foot); color:#CBD5E1; padding:42px 0 28px; text-align:center; font-size:13.5px; }
     @media (max-width:860px) { .hero-grid { grid-template-columns:1fr; } .nav-links { display:none; } }
   </style>
 </head>
@@ -89,16 +109,23 @@
 
   <nav class="nav">
     <div class="wrap nav-in">
-      <a class="brand" href="index.html"><span class="mark">K</span><span>كارتو <small style="font-size:12px;color:var(--g2);font-weight:700">Karto</small></span></a>
+      <a class="brand" href="index.html"><span class="mark">د</span><span>دُكّانك <small style="font-size:12px;color:var(--g);font-weight:700">Dukkanak</small></span></a>
       <div class="nav-links">
         <a href="#themes">الثيمات (13)</a>
-        <a href="#features">الإمكانيات والشحن</a>
+        <a href="#how">إزاي بيشتغل</a>
         <a href="#pricing">الباقات</a>
+        <a href="#faq">الأسئلة الشائعة</a>
         <a href="affiliate.html">الميديا بايرز (20%)</a>
       </div>
       <div class="nav-act">
-        <a class="btn btn-ghost" href="auth.html">تسجيل الدخول</a>
-        <a class="btn btn-primary" href="auth.html?mode=register">افتح متجرك مجاناً</a>
+        <select id="curSel" onchange="setCurrency(this.value)" style="padding:7px 10px;border-radius:999px;border:1px solid var(--b);background:var(--s2);color:var(--t);font-family:inherit;font-weight:700;font-size:12.5px">
+          <option value="EGP">ج.م EGP</option>
+          <option value="SAR">ر.س SAR</option>
+          <option value="USD">$ USD</option>
+        </select>
+        <button class="btn btn-ghost" style="padding:8px 13px" onclick="toggleMode()" id="modeBtn">الليلي</button>
+        <a class="btn btn-ghost" href="auth.html">دخول</a>
+        <a class="btn btn-primary" href="auth.html?mode=register">افتح متجرك</a>
       </div>
     </div>
   </nav>
@@ -106,117 +133,132 @@
   <header class="hero">
     <div class="wrap hero-grid">
       <div>
-        <div class="eyebrow"><span id="icTop"></span><span>منصة التجارة الإلكترونية الموثّقة في مصر والخليج</span></div>
-        <h1>افتح متجرك الاحترافي <span>مجاناً</span>… وادفع <span>1%</span> فقط عند البيع</h1>
-        <p>كل إمكانيات بناء المتاجر العالمية (منتجات بمقاسات وألوان، كوبونات، موظفين بصلاحيات، بوابات دفع، وربط شركات الشحن + شحن <strong>سكة</strong> الأرخص والأسرع) مع <strong>13 ثيم مختلف كلياً</strong> وتوثيق رسمي للتجار.</p>
+        <div class="eyebrow"><span id="icTop"></span><span>منصة دُكّانك — التجارة الإلكترونية الذكية لمصر والخليج</span></div>
+        <h1>افتح <span>دُكّانك</span> الاحترافي مجاناً… وادفع <span>1%</span> بس لما تبيع!</h1>
+        <p>كل إمكانيات منصات التجارة العالمية (منتجات بمقاسات وألوان، كوبونات، موظفين بصلاحيات، بوابة Paymob، وشحن <strong>سكة</strong> الأرخص والأسرع) مع <strong>13 ثيم مختلف كلياً</strong> وتوثيق رسمي للتجار.</p>
         <div class="hero-btns">
-          <a class="btn btn-primary" style="padding:12px 24px;font-size:14.5px" href="auth.html?mode=register">إنشاء متجر وتوثيق الحساب</a>
-          <a class="btn btn-ghost" style="padding:12px 20px;font-size:14.5px" href="store.html?theme=noir-atelier&preview=1" target="_blank"><span id="icEye1"></span><span>معاينة حية للثيمات</span></a>
-          <a class="btn btn-gold" style="padding:12px 20px;font-size:14.5px" href="affiliate.html">برنامج الميديا بايرز (20%)</a>
+          <a class="btn btn-primary" style="padding:12px 24px;font-size:14.5px" href="auth.html?mode=register">أنشئ متجرك الآن مجاناً</a>
+          <a class="btn btn-ghost" style="padding:12px 20px;font-size:14.5px" href="store.html?theme=noir-atelier&preview=1" target="_blank"><span id="icEye1"></span><span>معاينة الثيمات الحية</span></a>
+          <a class="btn btn-gold" style="padding:12px 20px;font-size:14.5px" href="affiliate.html">شركاء التسويق (20%)</a>
         </div>
         <div class="kpis">
           <div class="kpi"><strong class="num">0 ج.م</strong><span>دخول مجاني + 1% للأوردر</span></div>
           <div class="kpi"><strong class="num">13 ثيم</strong><span>10 فخمة + 3 عادية مجانية</span></div>
-          <div class="kpi"><strong class="num">72 ساعة</strong><span>مراجعة وتوثيق KYC آمن</span></div>
+          <div class="kpi"><strong class="num">24 ساعة</strong><span>شحن سريع مع مشروع سكة</span></div>
         </div>
       </div>
 
       <div class="hero-panel">
         <div class="hp-row">
-          <div class="hp-ic gold" id="icShip"></div>
-          <div>
-            <strong style="display:block;font-size:15px">ربط مباشر مع مشروع سكة (Sekka)</strong>
-            <span style="font-size:13px;color:var(--m)">أرخص 30% وأسرع توصيل (بدءاً من 35 ج.م) + ربط Bosta و Aramex و Mylerz و J&amp;T.</span>
-          </div>
+          <div class="hp-ic" id="icShip"></div>
+          <div><strong style="display:block;font-size:15px">شحن مباشر مع مشروع سكة (Sekka)</strong><span style="font-size:13px;color:var(--m)">أرخص 30% وأسرع توصيل (بدءاً من 35 ج.م) + ربط Bosta و Aramex و Mylerz و J&amp;T.</span></div>
         </div>
         <div class="hp-row">
           <div class="hp-ic" id="icSplit"></div>
-          <div>
-            <strong style="display:block;font-size:15px">عمولة 20% تلقائية للميديا بايرز والبلوجرز</strong>
-            <span style="font-size:13px;color:var(--m)">أي تاجر يسجّل من رابطك ← يتحوّل لك 20% تلقائياً من عمولة المنصة الـ 1% ومن اشتراك Pro.</span>
-          </div>
+          <div><strong style="display:block;font-size:15px">عمولة 20% تلقائية للميديا بايرز والبلوجرز</strong><span style="font-size:13px;color:var(--m)">يتحوّل 20% تلقائياً لحساب الشريك من عمولة الـ 1% ومن اشتراكات Pro مدى الحياة.</span></div>
         </div>
         <div class="hp-row">
           <div class="hp-ic" id="icVer"></div>
-          <div>
-            <strong style="display:block;font-size:15px">تحقق هوية eKYC + تحكم كامل بالباقات</strong>
-            <span style="font-size:13px;color:var(--m)">تسجيل دخول بجوجل + مراجعة البطاقة والسيلفي خلال 72 ساعة لضمان أمان المنصة والتجار.</span>
-          </div>
+          <div><strong style="display:block;font-size:15px">توثيق جوجل + OTP + بطاقة (eKYC)</strong><span style="font-size:13px;color:var(--m)">مراجعة يدوية خلال 72 ساعة لضمان أمان التجار والعملاء وحماية المنصة.</span></div>
         </div>
       </div>
     </div>
   </header>
 
+  <!-- DUAL CARDS: STORE VS COMPANY SITE -->
+  <section style="padding-top:12px">
+    <div class="wrap dual-grid">
+      <div class="dual-card feat">
+        <span class="tbadge" style="background:var(--g);color:var(--btn-t);align-self:flex-start">الأكثر طلباً</span>
+        <h3>متجر إلكتروني متكامل للبيع الأونلاين</h3>
+        <p style="color:var(--m);font-size:14px">إدارة منتجات بمقاسات وألوان، سلة دفع سريع 1-Page Checkout، شحن سكة، كوبونات خصم، دفع عند الاستلام وبوابة Paymob، وربط كاشير FOX POS.</p>
+        <a class="btn btn-primary" style="align-self:flex-start;margin-top:auto" href="auth.html?mode=register">ابدأ متجرك مجاناً</a>
+      </div>
+      <div class="dual-card">
+        <span class="tbadge" style="background:var(--s2);color:var(--g);align-self:flex-start">للشركات والخدمات</span>
+        <h3>صفحات محتوى وموقع تعريفي لبراندك</h3>
+        <p style="color:var(--m);font-size:14px">صفحات قانونية جاهزة (خصوصية، شروط، استرجاع)، صفحات مخصصة، محرر أقسام الصفحة الرئيسية، ربط دومين خاص وSSL، وSEO متقدم لجوجل.</p>
+        <a class="btn btn-ghost" style="align-self:flex-start;margin-top:auto" href="store.html?theme=velvet-home&preview=1" target="_blank">شاهد مثال حي</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-head"><h2>إزاي تبدأ تبيع على دُكّانك في 3 خطوات؟</h2></div>
+      <div class="steps-grid">
+        <div class="step-card"><div class="step-n num">1</div><h3 style="font-size:16px;margin-bottom:6px">سجّل بجوجل ووثّق حسابك</h3><p style="color:var(--m);font-size:13.5px">سجّل بحساب جوجل وأكّد رقم الواتساب وارفع صور البطاقة — تتم المراجعة خلال 72 ساعة بحد أقصى.</p></div>
+        <div class="step-card"><div class="step-n num">2</div><h3 style="font-size:16px;margin-bottom:6px">اختار ثيمك وارفع منتجاتك</h3><p style="color:var(--m);font-size:13.5px">اختار من 13 ثيم مختلف، ارفع صور منتجاتك ومقاساتها وألوانها وفعل شحن سكة بضغطة زر.</p></div>
+        <div class="step-card"><div class="step-n num">3</div><h3 style="font-size:16px;margin-bottom:6px">ابدأ البيع واستلم أرباحك</h3><p style="color:var(--m);font-size:13.5px">استقبل الأوردرات، اطبع الفاتورة وبوليصة سكة، واسحب أرباحك عبر بوابة Paymob بكل أمان.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 THEMES -->
   <section id="themes">
     <div class="wrap">
       <div class="sec-head">
-        <h2>13 ثيم بتصاميم وهيكل مختلف كلياً</h2>
-        <p>3 ثيمات عادية مجانية + 10 ثيمات فخمة (<strong>500 ج.م تدفع مرة واحدة</strong>) — كل ثيم ليه هيكل وتوزيع وتجربة مختلفة تماماً وتقدر تعمل معاينة حية لأي ثيم دلوقتي.</p>
+        <h2>معرض الـ 13 ثيم — معاينة حية قبل الاشتراك</h2>
+        <p>3 ثيمات عادية مجانية + 10 ثيمات فخمة بتصاميم مختلفة تماماً (<strong id="themePriceTxt">500 ج.م</strong> تدفع مرة واحدة).</p>
       </div>
       <div class="filter-bar">
         <button class="fbtn active" onclick="filterThemes('all', this)">الكل (13)</button>
-        <button class="fbtn" onclick="filterThemes('premium', this)">الثيمات الفخمة — 500 ج.م (10)</button>
+        <button class="fbtn" onclick="filterThemes('premium', this)">الثيمات الفخمة (10)</button>
         <button class="fbtn" onclick="filterThemes('free', this)">الثيمات العادية المجانية (3)</button>
       </div>
       <div class="theme-grid" id="themeGrid"></div>
     </div>
   </section>
 
-  <section id="features" style="background:rgba(255,255,255,.02);border-top:1px solid var(--b);border-bottom:1px solid var(--b)">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>تكنولوجيا متكاملة لإدارة تجارتك بدون أي برمجة</h2>
-        <p>نفس القوة التقنية لأكبر منصات التجارة الإلكترونية في مصر، بتجربة أنظف وربط مباشر مع شحن سكة وكاشير FOX.</p>
-      </div>
-      <div class="feat-grid" id="featGrid"></div>
-    </div>
-  </section>
-
+  <!-- PRICING -->
   <section id="pricing">
     <div class="wrap">
       <div class="sec-head">
-        <h2>باقات واضحة وتفعيل موثّق عبر الإدارة</h2>
-        <p>ابدأ بالباقة المجانية (1% للأوردر)، وللترقية لباقة Pro تواصل مع الإدارة ليتم تفعيلها شهرياً من لوحة التحكم.</p>
+        <h2>الباقات والأسعار الشفافة</h2>
+        <p>ادفع 0 ج.م للبداية و1% بس لما تبيع — أو رقّي لباقة Pro بدون أي عمولة أوردرات.</p>
       </div>
       <div class="price-grid">
         <div class="pcard">
-          <div>
-            <span class="tbadge" style="background:rgba(16,185,129,.15);color:var(--g2)">للبداية والتوسع</span>
-            <h3 style="font-size:21px;margin-top:8px">الباقة العادية (المجانية)</h3>
-          </div>
-          <div class="price-num">0 ج.م <small style="font-size:14px;color:var(--m)">/ شهر + 1% للأوردر</small></div>
+          <div><span class="tbadge" style="background:var(--s2);color:var(--g)">للبداية</span><h3 style="font-size:21px;margin-top:8px">الباقة العادية</h3></div>
+          <div class="price-num" id="prFree">0 ج.م <small style="font-size:14px;color:var(--m)">/ شهر + 1% للأوردر</small></div>
           <ul class="plist" id="plFree"></ul>
-          <a class="btn btn-primary" style="margin-top:auto" href="auth.html?mode=register">تسجيل وتوثيق الحساب</a>
+          <a class="btn btn-primary" style="margin-top:auto" href="auth.html?mode=register">افتح متجرك مجاناً</a>
         </div>
-
         <div class="pcard pro">
-          <div>
-            <span class="tbadge" style="background:rgba(234,179,8,.2);color:var(--gold)">للبراندات عالية المبيعات</span>
-            <h3 style="font-size:21px;margin-top:8px">باقة برو (Pro)</h3>
-          </div>
-          <div class="price-num">1,000 ج.م <small style="font-size:14px;color:#FDE68A">/ شهر (0% عمولة!)</small></div>
+          <div><span class="tbadge" style="background:var(--gold);color:var(--gold-t)">الأوفر للكبار</span><h3 style="font-size:21px;margin-top:8px">باقة برو (Pro)</h3></div>
+          <div class="price-num" id="prPro">1,000 ج.م <small style="font-size:14px;color:var(--m)">/ شهر (0% عمولة)</small></div>
           <ul class="plist" id="plPro"></ul>
-          <a class="btn btn-gold" style="margin-top:auto" href="auth.html?mode=register">طلب تفعيل باقة Pro</a>
+          <a class="btn btn-gold" style="margin-top:auto" href="auth.html?mode=register">طلب تفعيل Pro</a>
         </div>
-
         <div class="pcard">
-          <div>
-            <span class="tbadge" style="background:rgba(56,189,248,.16);color:#7DD3FC">تجهيز كامل (Done-For-You)</span>
-            <h3 style="font-size:21px;margin-top:8px">باقة جهّزلي متجري</h3>
-          </div>
-          <div class="price-num" style="color:#7DD3FC">3,000 ج.م <small style="font-size:14px;color:var(--m)">تدفع مرة واحدة</small></div>
+          <div><span class="tbadge" style="background:var(--s2);color:var(--t)">تجهيز كامل</span><h3 style="font-size:21px;margin-top:8px">جهّزلي متجري (DFY)</h3></div>
+          <div class="price-num" id="prDfy">3,000 ج.م <small style="font-size:14px;color:var(--m)">مرة واحدة</small></div>
           <ul class="plist" id="plDfy"></ul>
-          <button class="btn btn-ghost" style="margin-top:auto" onclick="requestDFY()">اطلب باقة التجهيز (3,000 ج.م)</button>
+          <button class="btn btn-ghost" style="margin-top:auto" onclick="requestDFY()">اطلب باقة التجهيز</button>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head"><h2>الأسئلة الشائعة</h2></div>
+      <div class="faq-list">
+        <details class="faq" open><summary>ليه التسجيل بيتطلب صور البطاقة ومراجعة خلال 72 ساعة؟</summary><p>عشان نحمي التجار الحقيقيين والمشترين من المتاجر الوهمية، وبيتم اعتماد حسابك وتحديد باقتك من إدارة دُكّانك خلال 72 ساعة بحد أقصى.</p></details>
+        <details class="faq"><summary>إزاي شحن سكة (Sekka) بيوفر عليّا فلوس؟</summary><p>دُكّانك مربوط مباشرة بمشروع سكة للشحن السريع بأسعار تبدأ من 35 ج.م (أرخص 30% من الشركات التقليدية) مع إصدار بوليصة فورية، وتقدر كمان تربط بوسطة أو أرامكس أو مايلرز.</p></details>
+        <details class="faq"><summary>إزاي الميديا باير أو البلوجر بيكسب 20% تلقائياً؟</summary><p>أي شريك بيسجل في بوابة الميديا بايرز بياخد رابط خاص بيه؛ أي تاجر يسجّل من الرابط ده يتحوّل للشريك 20% تلقائياً من عمولة الـ 1% ومن اشتراك Pro مباشرة لرصيده القابل للسحب.</p></details>
       </div>
     </div>
   </section>
 
   <footer>
     <div class="wrap">
-      <p>منصة <strong>كارتو (Karto)</strong> للتجارة الإلكترونية الذكية — مدعومة بشحن <strong>سكة (Sekka)</strong></p>
-      <p style="margin-top:8px;display:flex;justify-content:center;gap:16px;flex-wrap:wrap">
-        <a href="auth.html">تسجيل الدخول / إنشاء متجر</a>
+      <p style="font-size:15px;color:#fff;font-weight:800;margin-bottom:6px">دُكّانك (Dukkanak) — منصة التجارة الإلكترونية الذكية</p>
+      <p>مدعومة بشبكة شحن <strong>سكة (Sekka)</strong> وبوابة دفع <strong>Paymob</strong></p>
+      <p style="margin-top:12px;display:flex;justify-content:center;gap:16px;flex-wrap:wrap">
+        <a href="auth.html">تسجيل الدخول</a>
         <a href="store.html?theme=noir-atelier&preview=1" target="_blank">معاينة الثيمات</a>
         <a href="affiliate.html">بوابة الميديا بايرز (20%)</a>
       </p>
@@ -225,47 +267,49 @@
 
   <script src="karto-core.js"></script>
   <script>
-    const ref = KARTO.trackAffiliateVisit();
-    if (ref) {
-      const b = document.getElementById('refBanner');
-      b.style.display = 'block';
-      b.textContent = `أهلاً بك عبر رابط الشريك ${ref} — سيتم ربط حسابك تلقائياً عند التسجيل.`;
+    if (localStorage.getItem('dukkanak_dark') === '1') { document.body.classList.add('dark'); document.getElementById('modeBtn').textContent = 'النهاري'; }
+    function toggleMode() {
+      const d = document.body.classList.toggle('dark');
+      localStorage.setItem('dukkanak_dark', d ? '1' : '0');
+      document.getElementById('modeBtn').textContent = d ? 'النهاري' : 'الليلي';
     }
+
+    const RATES = { EGP: { m: 1, s: 'ج.م' }, SAR: { m: 0.08, s: 'ر.س' }, USD: { m: 0.02, s: '$' } };
+    let CUR = 'EGP';
+    function fmtP(egp) { const r = RATES[CUR]; return Math.round(egp * r.m).toLocaleString() + ' ' + r.s; }
+    function setCurrency(c) {
+      CUR = c;
+      document.getElementById('prFree').innerHTML = `0 ${RATES[c].s} <small style="font-size:14px;color:var(--m)">/ شهر + 1% للأوردر</small>`;
+      document.getElementById('prPro').innerHTML = `${fmtP(1000)} <small style="font-size:14px;color:var(--m)">/ شهر (0% عمولة)</small>`;
+      document.getElementById('prDfy').innerHTML = `${fmtP(3000)} <small style="font-size:14px;color:var(--m)">مرة واحدة</small>`;
+      document.getElementById('themePriceTxt').textContent = fmtP(500);
+      renderThemes(curFilter);
+    }
+
+    const ref = KARTO.trackAffiliateVisit();
+    if (ref) { const b = document.getElementById('refBanner'); b.style.display = 'block'; b.textContent = `أهلاً بك عبر رابط الشريك ${ref} — سيتم ربط حسابك تلقائياً عند التسجيل.`; }
+
     document.getElementById('icTop').innerHTML = KARTO.ICO.store;
     document.getElementById('icEye1').innerHTML = KARTO.ICO.eye;
     document.getElementById('icShip').innerHTML = KARTO.ICO.truck;
     document.getElementById('icSplit').innerHTML = KARTO.ICO.chart;
     document.getElementById('icVer').innerHTML = KARTO.ICO.shield;
 
-    const FEATS = [
-      { ic: 'bag', hot: false, t: 'إدارة منتجات شاملة (تعديل وحذف)', d: 'رفع عدة صور للمنتج، مقاسات، ألوان بعينات لونية، SKU، سعر التكلفة، حساب هامش الربح، وSEO لكل منتج.' },
-      { ic: 'truck', hot: true, t: 'شحن سكة (Sekka) + شركات الشحن', d: 'اشحن عبر مشروع سكة الأرخص والأسرع (من 35 ج.م) مع بوليصة AWB فورية، أو اربط Bosta و Aramex و Mylerz.' },
-      { ic: 'wallet', hot: false, t: 'بوابة دفع للشحن والسحب', d: 'شحن المحفظة وسحب الأرباح عبر Paymob (فيزا/ميزة)، فوري، إنستاباي، وفودافون كاش + دعم كامل للـ COD.' },
-      { ic: 'users', hot: false, t: 'فريق العمل والصلاحيات (RBAC)', d: 'إضافة موظفين (كول سنتر، مخزون، تسويق) بصلاحيات محددة وسجل نشاط كامل لكل إجراء داخل المتجر.' },
-      { ic: 'tag', hot: false, t: 'كوبونات خصم + Upsell + سلات متروكة', d: 'كوبونات نسبة أو مبلغ ثابت، عروض داخل صفحة الدفع، واسترجاع السلات المتروكة عبر واتساب.' },
-      { ic: 'spark', hot: false, t: 'ذكاء اصطناعي + ربط كاشير FOX', d: 'كتابة وصف المنتجات بالذكاء الاصطناعي وربط مباشر مع أنظمة FOX Systems لخصم المخزون تلقائياً.' }
-    ];
-    document.getElementById('featGrid').innerHTML = FEATS.map(f => `
-      <div class="fcard ${f.hot?'hot':''}">
-        <div class="fcard-ic">${KARTO.ICO[f.ic]}</div>
-        <h3 style="font-size:16px">${f.t}</h3>
-        <p style="font-size:13.5px;color:var(--m)">${f.d}</p>
-      </div>
-    `).join('');
+    const fillList = (id, arr) => document.getElementById(id).innerHTML = arr.map(x => `<li><span style="color:var(--g);display:inline-flex">${KARTO.ICO.check}</span><span>${x}</span></li>`).join('');
+    fillList('plFree', ['متجر إلكتروني كامل بهويتك وألوانك', '3 ثيمات عادية مجانية + شراء أي ثيم فخم بـ 500 ج.م', 'إدارة منتجات شاملة (صور، مقاسات، ألوان، كوبونات)', 'شحن مباشر مع سكة (Sekka) وشركات الشحن', 'توثيق جوجل + OTP + مراجعة KYC خلال 72 ساعة']);
+    fillList('plPro', ['0% عمولة على كل الأوردرات مهما زادت مبيعاتك', 'تفعيل وتجديد شهري عبر الإدارة (كل 30 يوم)', 'موظفين بصلاحيات غير محدودة + سجل نشاط', 'ربط كاشير FOX Systems + طباعة فواتير وبوالص', 'دعم فني أولوية وأدوات ذكاء اصطناعي']);
+    fillList('plDfy', ['تصميم كامل للهوية وتفعيل ثيم فخم من اختيارك', 'إدخال وتنسيق أول 30 منتج بوصف احترافي وSEO', 'ربط شحن سكة + Meta/TikTok Pixel + بوابة Paymob', 'تسليم المتجر جاهز لاستقبال الإعلانات خلال 48 ساعة']);
 
-    const fillList = (id, arr) => document.getElementById(id).innerHTML = arr.map(x => `<li><span style="color:var(--g2);display:inline-flex">${KARTO.ICO.check}</span><span>${x}</span></li>`).join('');
-    fillList('plFree', ['متجر إلكتروني كامل بهويتك وألوانك', '3 ثيمات عادية مجانية + شراء أي ثيم فخم بـ 500 ج.م', 'إدارة منتجات كاملة (صور، مقاسات، ألوان، كوبونات)', 'شحن مباشر مع سكة (Sekka) وشركات الشحن', 'توثيق حساب ومراجعة خلال 72 ساعة']);
-    fillList('plPro', ['0% عمولة على كل الأوردرات مهما كان حجم مبيعاتك', 'تفعيل وتجديد شهري عبر الإدارة (يُجدد كل 30 يوم)', 'موظفين بصلاحيات غير محدودة + سجل نشاط متقدم', 'ربط كاشير FOX Systems + بوت استرجاع السلات', 'أولوية دعم فني وباقة أدوات AI شهرية']);
-    fillList('plDfy', ['تصميم كامل للهوية وتفعيل ثيم فخم من اختيارك', 'رفع وتنسيق أول 30 منتج بوصف احترافي وSEO', 'ربط شحن سكة + Meta/TikTok Pixel + بوابة الدفع', 'تسليم المتجر جاهز لاستقبال الإعلانات خلال 48 ساعة']);
-
+    let curFilter = 'all';
     function renderThemes(filter = 'all') {
+      curFilter = filter;
       const list = KARTO.THEMES.filter(t => filter === 'all' || t.tier === filter);
       document.getElementById('themeGrid').innerHTML = list.map(t => `
         <div class="tcard">
           <div class="tprev" style="background:${t.bg};color:${t.text};border-bottom:1px solid ${t.border}">
             <div style="display:flex;justify-content:space-between;align-items:center">
               <strong style="font-size:13px;color:${t.accent}">${t.en}</strong>
-              <span class="tbadge" style="background:${t.btnBg};color:${t.btnText}">${t.badge}</span>
+              <span class="tbadge" style="background:${t.btnBg};color:${t.btnText}">${t.price ? fmtP(t.price) : 'مجاني'}</span>
             </div>
             <div style="font-size:12px;color:${t.muted};margin-top:4px">${t.niche}</div>
             <div class="tprev-mini">
@@ -275,28 +319,24 @@
             </div>
           </div>
           <div class="tbody">
-            <h3 style="font-size:16px;display:flex;justify-content:space-between"><span>${t.name}</span><span class="num" style="font-size:13.5px;color:${t.price?'var(--gold)':'var(--g2)'}">${t.price ? t.price + ' ج.م' : 'مجاني'}</span></h3>
+            <h3 style="font-size:16px;display:flex;justify-content:space-between"><span>${t.name}</span><span class="num" style="font-size:13.5px;color:${t.price?'var(--gold)':'var(--g)'}">${t.price ? fmtP(t.price) : 'مجاني'}</span></h3>
             <p style="font-size:12.5px;color:var(--m)">${t.niche}</p>
             <div class="tacts">
-              <a class="btn btn-ghost" style="padding:8px 10px;font-size:12.5px" href="store.html?theme=${t.id}&preview=1" target="_blank">${KARTO.ICO.eye} معاينة حية</a>
-              <a class="btn ${t.price?'btn-gold':'btn-primary'}" style="padding:8px 10px;font-size:12.5px" href="auth.html?mode=register">${t.price?'سجّل وفعّله':'ابدأ مجاناً'}</a>
+              <a class="btn btn-ghost" style="padding:8px 10px;font-size:12.5px" href="store.html?theme=${t.id}&preview=1" target="_blank">${KARTO.ICO.eye} معاينة</a>
+              <a class="btn ${t.price?'btn-gold':'btn-primary'}" style="padding:8px 10px;font-size:12.5px" href="auth.html?mode=register">${t.price?'فعّله الآن':'ابدأ مجاناً'}</a>
             </div>
           </div>
         </div>
       `).join('');
     }
-    function filterThemes(f, btn) {
-      document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderThemes(f);
-    }
+    function filterThemes(f, btn) { document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderThemes(f); }
     function requestDFY() {
       const name = prompt('اكتب اسم متجرك ورقم التواصل لطلب باقة جهّزلي متجري (3,000 ج.م):');
       if (!name) return;
       const st = KARTO.loadState();
       st.dfyRequests.unshift({ id: 'DFY-' + Date.now().toString().slice(-4), name, price: 3000, date: new Date().toLocaleDateString('ar-EG'), status: 'جديد' });
       KARTO.saveState(st);
-      alert('تم تسجيل طلب باقة التجهيز (3,000 ج.م) بنجاح — سيتواصل معك فريق كارتو قريباً.');
+      alert('تم تسجيل طلب باقة التجهيز (3,000 ج.م) بنجاح — سيتواصل معك فريق دُكّانك قريباً.');
     }
     KARTO.pullFromCloud().then(() => renderThemes('all'));
   </script>
