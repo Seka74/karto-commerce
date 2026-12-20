@@ -3,11 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Karto Super Admin HQ — مراجعة KYC والتحكم الكامل والنسخ الاحتياطي</title>
+  <title>دُكّانك HQ — السوبر أدمن ومراجعة KYC والنسخ الاحتياطي</title>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg:#070A10; --s:#0F1420; --b:rgba(255,255,255,.09); --t:#F8FAFC; --m:#94A3B8; --g:#10B981; --g2:#34D399; --gold:#EAB308; }
-    * { box-sizing:border-box; margin:0; padding:0; }
+    :root { --bg:#060913; --s:#0E1526; --b:rgba(234,179,8,.16); --t:#F8FAFC; --m:#94A3B8; --g:#10B981; --g2:#34D399; --gold:#EAB308; }
+    * { box-sizing:border-box; margin:0; padding:0; scrollbar-width:thin; scrollbar-color:var(--gold) var(--bg); }
+    ::-webkit-scrollbar { width:9px; height:9px; }
+    ::-webkit-scrollbar-track { background:var(--bg); }
+    ::-webkit-scrollbar-thumb { background:linear-gradient(180deg,var(--gold),var(--g)); border-radius:999px; border:2px solid var(--bg); }
     html, body { max-width:100%; overflow-x:clip; font-family:'IBM Plex Sans Arabic',sans-serif; background:var(--bg); color:var(--t); line-height:1.6; font-size:13.5px; }
     h1, h2, h3 { font-family:'Alexandria',sans-serif; }
     .num { font-family:'Plus Jakarta Sans',sans-serif; direction:ltr; unicode-bidi:embed; }
@@ -38,7 +41,7 @@
 <body>
   <div class="lock" id="lock">
     <div class="lock-box">
-      <h2 style="color:var(--gold);margin-bottom:8px">Karto Super Admin</h2>
+      <h2 style="color:var(--gold);margin-bottom:8px">دُكّانك Super Admin</h2>
       <p style="font-size:13px;color:var(--m);margin-bottom:14px">لوحة الإدارة السرية ومراجعة ملفات KYC</p>
       <input id="pinIn" type="password" placeholder="أدخل الرمز السري" style="text-align:center;font-size:18px" />
       <button class="btn btn-gold" style="width:100%;justify-content:center;padding:10px;font-size:14px" onclick="unlock()">دخول لوحة الإدارة</button>
@@ -47,7 +50,7 @@
 
   <div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px">
-      <h1 style="font-size:21px;color:var(--gold)">Karto Super Admin HQ — إدارة التجار وملفات KYC والنسخ الاحتياطي</h1>
+      <h1 style="font-size:21px;color:var(--gold)">دُكّانك Super Admin HQ — إدارة التجار وملفات KYC والنسخ الاحتياطي</h1>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn btn-g" onclick="exportBackup()">تنزيل نسخة احتياطية كاملة (JSON)</button>
         <label class="btn btn-o" style="cursor:pointer">استعادة نسخة احتياطية<input type="file" accept=".json" hidden onchange="importBackup(event)" /></label>
