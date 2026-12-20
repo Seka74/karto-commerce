@@ -132,6 +132,25 @@
             </div>
             <div class="field"><label>كود الميديا باير / البلوجر (إن وجد)</label><input id="rRef" placeholder="اختياري" /></div>
 
+            <div class="grid2">
+              <div class="field">
+                <label>التحقق من البريد الإلكتروني (Email OTP)</label>
+                <div style="display:flex;gap:6px">
+                  <input id="otpEmailIn" placeholder="رمز 6 أرقام" style="flex:1" />
+                  <button type="button" onclick="sendOtp('email')" style="padding:0 12px;border-radius:9px;border:1px solid var(--g);background:rgba(16,185,129,.15);color:var(--g2);font-family:inherit;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap">إرسال كود</button>
+                </div>
+                <small id="otpEmailHint" style="color:var(--m);font-size:11.5px"></small>
+              </div>
+              <div class="field">
+                <label>التحقق من رقم الواتساب (WhatsApp OTP)</label>
+                <div style="display:flex;gap:6px">
+                  <input id="otpWaIn" placeholder="رمز 6 أرقام" style="flex:1" />
+                  <button type="button" onclick="sendOtp('whatsapp')" style="padding:0 12px;border-radius:9px;border:1px solid var(--g);background:rgba(16,185,129,.15);color:var(--g2);font-family:inherit;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap">إرسال كود</button>
+                </div>
+                <small id="otpWaHint" style="color:var(--m);font-size:11.5px"></small>
+              </div>
+            </div>
+
             <label style="display:block;font-size:13px;font-weight:700;color:#F8FAFC;margin-top:6px">مستندات التحقق الإلزامية (eKYC — تُراجع خلال 72 ساعة بحد أقصى):</label>
             <div class="kyc-grid">
               <label class="kyc-slot" id="slotFront">
@@ -290,8 +309,40 @@
       location.href = 'dashboard.html';
     }
 
+    const otpSent = { email: '', whatsapp: '' };
+
+    async function sendOtp(channel) {
+      const target = channel === 'email' ? document.getElementById('rEmail').value.trim() : document.getElementById('rPhone').value.trim();
+      if (!target) return showAlert('err', channel === 'email' ? 'اكتب البريد الإلكتروني أولاً.' : 'اكتب رقم الموبايل (واتساب) أولاً.');
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      otpSent[channel] = code;
+      const hintEl = document.getElementById(channel === 'email' ? 'otpEmailHint' : 'otpWaHint');
+      const st = KARTO.loadState();
+      const worker = st.paymobConfig && st.paymobConfig.workerUrl;
+      if (worker) {
+        try {
+          const r = await fetch(worker.replace(/\/$/, '') + '/otp/' + channel, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(channel === 'email' ? { email: target, code } : { phone: target, code })
+          });
+          if (r.ok) { hintEl.style.color = '#34D399'; hintEl.textContent = 'تم إرسال كود التحقق الحقيقي بنجاح!'; return; }
+        } catch (_) {}
+      }
+      hintEl.style.color = '#FDE047';
+      hintEl.textContent = `وضع التجربة (قبل ربط Worker): كودك المؤقت هو ${code}`;
+    }
+
     function handleRegister(e) {
       e.preventDefault();
+      const isGoogle = authProvider === 'google';
+      if (!isGoogle) {
+        if (!otpSent.email || document.getElementById('otpEmailIn').value.trim() !== otpSent.email) {
+          return showAlert('err', 'يرجى إرسال وتأكيد رمز التحقق (OTP) على البريد الإلكتروني أولاً.');
+        }
+      }
+      if (!otpSent.whatsapp || document.getElementById('otpWaIn').value.trim() !== otpSent.whatsapp) {
+        return showAlert('err', 'يرجى إرسال وتأكيد رمز التحقق (OTP) على رقم الواتساب أولاً.');
+      }
       const res = KARTO.registerMerchant({
         name: document.getElementById('rName').value,
         phone: document.getElementById('rPhone').value,
