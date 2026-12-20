@@ -13,6 +13,7 @@
   const FB = 'https://firestore.googleapis.com/v1/projects/fox-systems-store/databases/(default)/documents';
   const STORAGE_KEY = 'karto_prod_state_v2';
   const SESSION_KEY = 'karto_user_session_v2';
+  const DEFAULT_GOOGLE_CLIENT_ID = '876345675638-3m731o5b6852qvib8u6k2mv13893dfin.apps.googleusercontent.com';
 
   // Crisp Vector SVG Icons (Zero Emojis!)
   const ICO = {
@@ -81,7 +82,7 @@
     return {
       platformOwnerBalance: 0,
       platformStats: { totalGmv: 0, totalOrders: 0, proRevenue: 0, themeRevenue: 0, dfyRevenue: 0 },
-      paymobConfig: { mode: 'sandbox', publicKey: '', integrationId: '', iframeId: '', sekkaApiKey: '' },
+      paymobConfig: { mode: 'sandbox', publicKey: '', integrationId: '', iframeId: '', sekkaApiKey: '', googleClientId: DEFAULT_GOOGLE_CLIENT_ID },
       users: [],       // Registered accounts with Google/Email + KYC (Front ID, Back ID, Selfie) + status + approvedPlan + proExpiresAt + activityLog
       stores: [],      // Real merchant-created stores ONLY (0 fake stores)
       affiliates: [],  // Real registered media buyers / bloggers ONLY (0 fake affiliates)
@@ -189,7 +190,8 @@
   function registerMerchant(data) {
     const st = loadState();
     const email = (data.email || '').trim().toLowerCase();
-    if (!email || !data.password || !data.name || !data.storeName || !data.phone) return { ok: false, error: 'يرجى استكمال كل البيانات الأساسية.' };
+    const isGoogle = data.authProvider === 'google';
+    if (!email || (!isGoogle && !data.password) || !data.name || !data.storeName || !data.phone) return { ok: false, error: 'يرجى استكمال كل البيانات الأساسية.' };
     if (!data.idFront || !data.idBack || !data.selfieWithId) return { ok: false, error: 'يجب رفع صورة البطاقة (وجه أمامي وخلفي) وصورة السيلفي بالبطاقة لإتمام التسجيل.' };
     if (st.users.some(u => u.email === email)) return { ok: false, error: 'هذا البريد الإلكتروني مسجّل بالفعل — استخدم تسجيل الدخول.' };
 
@@ -200,8 +202,10 @@
       id: 'USR-' + Date.now().toString(36).toUpperCase(),
       name: data.name.trim(),
       email,
-      password: data.password,
-      authProvider: data.authProvider || 'email', // 'google' | 'email'
+      password: data.password || ('GOOGLE_OAUTH_' + (data.googleSub || Date.now())),
+      authProvider: isGoogle ? 'google' : 'email',
+      googlePicture: data.googlePicture || '',
+      googleSub: data.googleSub || '',
       phone: data.phone.trim(),
       storeSlug: slug,
       storeName: data.storeName.trim(),
@@ -279,6 +283,33 @@
     saveState(st);
     setSession({ email: u.email, name: u.name, storeSlug: u.storeSlug, plan: u.approvedPlan });
     return { ok: true, user: u };
+  }
+
+  function loginMerchantWithGoogle(googleProfile, requestedLoginPlan = 'free') {
+    const st = loadState();
+    const email = (googleProfile.email || '').trim().toLowerCase();
+    const u = st.users.find(x => x.email === email);
+    if (!u) return { ok: false, needsRegister: true, profile: googleProfile, error: 'هذا الحساب غير مسجّل بعد — استكمل بيانات متجرك وارفع صور البطاقة لإرسال طلب التوثيق.' };
+    if (u.status === 'pending_review') {
+      return { ok: false, pending: true, error: 'حسابك ما زال قيد المراجعة اليدوية للبيانات وصور البطاقة — تستغرق المراجعة بحد أقصى 72 ساعة.' };
+    }
+    if (u.status === 'rejected') return { ok: false, error: 'تم رفض طلب التحقق الخاص بحسابك — يرجى التواصل مع الإدارة.' };
+    if (u.status === 'suspended') return { ok: false, error: 'تم إيقاف هذا الحساب مؤقتاً من قِبل الإدارة.' };
+    if (requestedLoginPlan === 'pro' && u.approvedPlan !== 'pro') {
+      logUserActivity(st, email, 'محاولة دخول بجوجل على باقة Pro مرفوضة (الحساب مفعّل على الباقة العادية 1% فقط)');
+      saveState(st);
+      return { ok: false, error: 'حسابك مسجّل ومفعّل على الباقة العادية (1%) فقط — لا يمكنك الدخول بباقة Pro إلا بعد تفعيلها من الإدارة.' };
+    }
+    if (googleProfile.picture && !u.googlePicture) u.googlePicture = googleProfile.picture;
+    logUserActivity(st, email, `تسجيل دخول حقيقي بحساب جوجل (${u.approvedPlan === 'pro' ? 'باقة Pro' : 'الباقة العادية 1%'})`);
+    saveState(st);
+    setSession({ email: u.email, name: u.name, storeSlug: u.storeSlug, plan: u.approvedPlan });
+    return { ok: true, user: u };
+  }
+
+  function getGoogleClientId() {
+    const st = loadState();
+    return (st.paymobConfig && st.paymobConfig.googleClientId) || DEFAULT_GOOGLE_CLIENT_ID;
   }
 
   function getTheme(id) { return THEMES.find(t => t.id === id) || THEMES[0]; }
@@ -413,7 +444,7 @@
   global.KARTO = {
     ICO, THEMES, PREVIEW_ONLY_PRODUCTS, SHIPPING_PARTNERS, GOVS,
     loadState, saveState, pullFromCloud, getSession, setSession, clearSession,
-    logUserActivity, compressImage, registerMerchant, loginMerchant,
+    logUserActivity, compressImage, registerMerchant, loginMerchant, loginMerchantWithGoogle, getGoogleClientId,
     getTheme, getShippingPartner, trackAffiliateVisit, placeOrder, buyTheme, adminSetUserPlan
   };
 })(window);
