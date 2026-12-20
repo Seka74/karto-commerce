@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>تسجيل الدخول وتوثيق المتجر — كارتو (Karto)</title>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root { --bg:#070A10; --s:#0F1420; --s2:#161E2E; --b:rgba(255,255,255,.1); --t:#F8FAFC; --m:#94A3B8; --g:#10B981; --g2:#34D399; --gold:#EAB308; }
     * { box-sizing:border-box; margin:0; padding:0; }
@@ -103,7 +104,12 @@
 
         <!-- REGISTER + MANDATORY KYC PANEL -->
         <div id="regPanel" style="display:none">
-          <button type="button" class="g-btn" onclick="googleAuthFlow('register')"><span id="icGoogle2"></span><span>التسجيل بحساب جوجل (Google)</span></button>
+          <button type="button" class="g-btn" onclick="googleAuthFlow('register')"><span id="icGoogle2"></span><span>التسجيل بحساب جوجل (اختيار الحساب)</span></button>
+          <div id="googleConnectedChip" style="display:none;align-items:center;gap:10px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.4);border-radius:11px;padding:10px 12px;margin-bottom:12px">
+            <img id="gChipPic" style="width:36px;height:36px;border-radius:50%;object-fit:cover" alt="Google" />
+            <div style="flex:1"><strong id="gChipName" style="display:block;font-size:13.5px"></strong><small id="gChipEmail" style="color:var(--g2)"></small></div>
+            <button type="button" onclick="disconnectGoogle()" style="background:none;border:none;color:#FECACA;font-family:inherit;font-size:12px;cursor:pointer">تغيير الحساب</button>
+          </div>
           <div class="divider">استكمال بيانات التاجر والتحقق من الهوية</div>
           <form onsubmit="handleRegister(event)">
             <div class="grid2">
@@ -170,6 +176,7 @@
 
     const kycData = { idFront: '', idBack: '', selfieWithId: '' };
     let authProvider = 'email';
+    let googleProfile = null;
 
     function showAlert(type, msg) {
       const el = document.getElementById('alertBox');
@@ -186,16 +193,74 @@
       document.getElementById('tabReg').classList.toggle('active', m === 'register');
     }
 
-    function googleAuthFlow(mode) {
-      const gEmail = prompt('أدخل بريد حساب جوجل (Google Account) للمتابعة:');
-      if (!gEmail || !gEmail.includes('@')) return;
+    function applyGoogleProfileToRegister(profile) {
+      googleProfile = profile;
       authProvider = 'google';
-      if (mode === 'login') {
-        document.getElementById('lEmail').value = gEmail.trim();
-        showAlert('ok', 'تم ربط بريد جوجل — أدخل كلمة المرور المربوطة بحسابك للدخول.');
-      } else {
-        document.getElementById('rEmail').value = gEmail.trim();
-        showAlert('ok', 'تم ربط حساب جوجل بنجاح — استكمل بيانات المتجر وارفع صور البطاقة والسيلفي لإرسال الطلب.');
+      document.getElementById('rName').value = profile.name || '';
+      document.getElementById('rEmail').value = profile.email || '';
+      document.getElementById('rEmail').readOnly = true;
+      document.getElementById('rPass').required = false;
+      document.getElementById('rPass').placeholder = 'اختياري (مربوط بحساب جوجل)';
+      document.getElementById('gChipPic').src = profile.picture || '';
+      document.getElementById('gChipName').textContent = profile.name || '';
+      document.getElementById('gChipEmail').textContent = profile.email || '';
+      document.getElementById('googleConnectedChip').style.display = 'flex';
+    }
+
+    function disconnectGoogle() {
+      googleProfile = null;
+      authProvider = 'email';
+      document.getElementById('rEmail').readOnly = false;
+      document.getElementById('rEmail').value = '';
+      document.getElementById('rPass').required = true;
+      document.getElementById('rPass').placeholder = '6 أحرف على الأقل';
+      document.getElementById('googleConnectedChip').style.display = 'none';
+    }
+
+    // REAL Official Google OAuth 2.0 Account Chooser Popup (Google Identity Services)
+    function googleAuthFlow(mode) {
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        return showAlert('err', 'جاري تحميل خدمة تسجيل الدخول من جوجل — انتظر ثانية ثم اضغط مرة أخرى.');
+      }
+      const clientId = KARTO.getGoogleClientId();
+      try {
+        const tokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: 'openid email profile',
+          prompt: 'select_account',
+          callback: async (resp) => {
+            if (resp.error) {
+              return showAlert('err', 'تعذّر تسجيل الدخول بجوجل (' + resp.error + '). تأكد من إضافة هذا الدومين في Authorized JavaScript origins بـ Google Cloud Console.');
+            }
+            try {
+              const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                headers: { Authorization: 'Bearer ' + resp.access_token }
+              });
+              const profile = await r.json();
+              if (!profile || !profile.email) return showAlert('err', 'تعذّر قراءة بيانات حساب جوجل.');
+
+              if (mode === 'login') {
+                const loginRes = KARTO.loginMerchantWithGoogle(profile, document.getElementById('lPlan').value);
+                if (loginRes.ok) { location.href = 'dashboard.html'; return; }
+                if (loginRes.needsRegister) {
+                  setMode('register');
+                  applyGoogleProfileToRegister(profile);
+                  showAlert('ok', 'تم اختيار حساب جوجل (' + profile.email + ') بنجاح — استكمل بيانات متجرك وارفع صور البطاقة والسيلفي لإرسال طلب التوثيق.');
+                  return;
+                }
+                showAlert(loginRes.pending ? 'warn' : 'err', loginRes.error);
+              } else {
+                applyGoogleProfileToRegister(profile);
+                showAlert('ok', 'تم ربط حساب جوجل الحقيقي (' + profile.email + ') بنجاح — استكمل بيانات المتجر وارفع مستندات الـ KYC.');
+              }
+            } catch (e) {
+              showAlert('err', 'حدث خطأ أثناء جلب بيانات حساب جوجل.');
+            }
+          }
+        });
+        tokenClient.requestAccessToken({ prompt: 'select_account' });
+      } catch (e) {
+        showAlert('err', 'تعذّر فتح نافذة اختيار حساب جوجل — تأكد من السماح بالنوافذ المنبثقة (Popups).');
       }
     }
 
@@ -230,6 +295,8 @@
         requestedPlan: document.getElementById('rPlan').value,
         referredBy: document.getElementById('rRef').value,
         authProvider,
+        googlePicture: googleProfile ? googleProfile.picture : '',
+        googleSub: googleProfile ? googleProfile.sub : '',
         ...kycData
       });
       if (!res.ok) return showAlert('err', res.error);
