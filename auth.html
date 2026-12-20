@@ -217,50 +217,56 @@
       document.getElementById('googleConnectedChip').style.display = 'none';
     }
 
-    // REAL Official Google OAuth 2.0 Account Chooser Popup (Google Identity Services)
+    // REAL Full-Page Official Google OAuth 2.0 Account Chooser (Never blocked by mobile/desktop popup blockers!)
     function googleAuthFlow(mode) {
-      if (!window.google || !google.accounts || !google.accounts.oauth2) {
-        return showAlert('err', 'جاري تحميل خدمة تسجيل الدخول من جوجل — انتظر ثانية ثم اضغط مرة أخرى.');
-      }
       const clientId = KARTO.getGoogleClientId();
-      try {
-        const tokenClient = google.accounts.oauth2.initTokenClient({
-          client_id: clientId,
-          scope: 'openid email profile',
-          prompt: 'select_account',
-          callback: async (resp) => {
-            if (resp.error) {
-              return showAlert('err', 'تعذّر تسجيل الدخول بجوجل (' + resp.error + '). تأكد من إضافة هذا الدومين في Authorized JavaScript origins بـ Google Cloud Console.');
-            }
-            try {
-              const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                headers: { Authorization: 'Bearer ' + resp.access_token }
-              });
-              const profile = await r.json();
-              if (!profile || !profile.email) return showAlert('err', 'تعذّر قراءة بيانات حساب جوجل.');
+      const redirectUri = location.origin + location.pathname;
+      const state = encodeURIComponent(JSON.stringify({ mode, plan: document.getElementById('lPlan').value }));
+      const url = 'https://accounts.google.com/o/oauth2/v2/auth'
+        + '?client_id=' + encodeURIComponent(clientId)
+        + '&redirect_uri=' + encodeURIComponent(redirectUri)
+        + '&response_type=token'
+        + '&scope=' + encodeURIComponent('openid email profile')
+        + '&prompt=select_account'
+        + '&include_granted_scopes=true'
+        + '&state=' + state;
+      location.href = url;
+    }
 
-              if (mode === 'login') {
-                const loginRes = KARTO.loginMerchantWithGoogle(profile, document.getElementById('lPlan').value);
-                if (loginRes.ok) { location.href = 'dashboard.html'; return; }
-                if (loginRes.needsRegister) {
-                  setMode('register');
-                  applyGoogleProfileToRegister(profile);
-                  showAlert('ok', 'تم اختيار حساب جوجل (' + profile.email + ') بنجاح — استكمل بيانات متجرك وارفع صور البطاقة والسيلفي لإرسال طلب التوثيق.');
-                  return;
-                }
-                showAlert(loginRes.pending ? 'warn' : 'err', loginRes.error);
-              } else {
-                applyGoogleProfileToRegister(profile);
-                showAlert('ok', 'تم ربط حساب جوجل الحقيقي (' + profile.email + ') بنجاح — استكمل بيانات المتجر وارفع مستندات الـ KYC.');
-              }
-            } catch (e) {
-              showAlert('err', 'حدث خطأ أثناء جلب بيانات حساب جوجل.');
-            }
-          }
+    // Handle real Google OAuth return (#access_token=...)
+    async function handleGoogleRedirectReturn() {
+      if (!location.hash || !location.hash.includes('access_token=')) return;
+      const hp = new URLSearchParams(location.hash.slice(1));
+      const token = hp.get('access_token');
+      let st = { mode: 'login', plan: 'free' };
+      try { st = JSON.parse(decodeURIComponent(hp.get('state') || '{}')); } catch (_) {}
+      history.replaceState(null, '', location.pathname + location.search);
+      if (!token) return;
+      try {
+        showAlert('ok', 'جاري التحقق من حساب جوجل...');
+        const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { Authorization: 'Bearer ' + token }
         });
-        tokenClient.requestAccessToken({ prompt: 'select_account' });
+        const profile = await r.json();
+        if (!profile || !profile.email) return showAlert('err', 'تعذّر قراءة بيانات حساب جوجل.');
+
+        if (st.mode === 'login') {
+          const loginRes = KARTO.loginMerchantWithGoogle(profile, st.plan || 'free');
+          if (loginRes.ok) { location.href = 'dashboard.html'; return; }
+          if (loginRes.needsRegister) {
+            setMode('register');
+            applyGoogleProfileToRegister(profile);
+            showAlert('ok', 'تم اختيار حساب جوجل (' + profile.email + ') بنجاح — استكمل بيانات متجرك وارفع صور البطاقة والسيلفي لإرسال طلب التوثيق.');
+            return;
+          }
+          showAlert(loginRes.pending ? 'warn' : 'err', loginRes.error);
+        } else {
+          setMode('register');
+          applyGoogleProfileToRegister(profile);
+          showAlert('ok', 'تم ربط حساب جوجل الحقيقي (' + profile.email + ') بنجاح — استكمل بيانات المتجر وارفع مستندات الـ KYC.');
+        }
       } catch (e) {
-        showAlert('err', 'تعذّر فتح نافذة اختيار حساب جوجل — تأكد من السماح بالنوافذ المنبثقة (Popups).');
+        showAlert('err', 'حدث خطأ أثناء جلب بيانات حساب جوجل.');
       }
     }
 
@@ -307,7 +313,7 @@
     const p = new URLSearchParams(location.search);
     if (p.get('mode') === 'register') setMode('register');
     document.getElementById('rRef').value = localStorage.getItem('karto_ref') || '';
-    KARTO.pullFromCloud();
+    KARTO.pullFromCloud().then(() => handleGoogleRedirectReturn());
   </script>
 </body>
 </html>
