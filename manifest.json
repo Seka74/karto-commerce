@@ -1,0 +1,13 @@
+{
+  "name": "Dukkanak — متجرك الإلكتروني الاحترافي",
+  "short_name": "Dukkanak",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#060b16",
+  "theme_color": "#00b894",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    { "src": "assets/dukkanak-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
