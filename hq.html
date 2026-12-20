@@ -142,7 +142,7 @@
         <div class="kpi"><small>إجمالي المسجلين (بانتظار مراجعة KYC)</small><strong class="num">${STATE.users.length} (${pendingCount} معلق)</strong></div>
         <div class="kpi"><small>إجمالي المبيعات (GMV)</small><strong class="num" style="color:var(--g2)">${s.totalGmv.toLocaleString()} ج.م</strong></div>
         <div class="kpi"><small>إجمالي الأوردرات</small><strong class="num">${s.totalOrders}</strong></div>
-        <div class="kpi"><small>مبيعات الثيمات (500 ج.م)</small><strong class="num">${s.themeRevenue.toLocaleString()} ج.م</strong></div>
+        <div class="kpi"><small>مبيعات الثيمات + الكريديتس + الإضافات</small><strong class="num">${((s.themeRevenue||0)+(s.creditsRevenue||0)+(s.addonsRevenue||0)).toLocaleString()} ج.م</strong></div>
       `;
 
       document.getElementById('hqUsers').innerHTML = STATE.users.map((u, i) => {
@@ -208,13 +208,14 @@
         <div class="kpi" style="padding:10px"><small>تقييم الجدية والنشاط</small><strong style="font-size:13px;color:var(--g)">${intent}</strong></div>
         <div class="kpi" style="padding:10px"><small>المنتجات المضافة</small><strong class="num" style="font-size:18px">${st.products.length}</strong></div>
         <div class="kpi" style="padding:10px"><small>إجمالي المبيعات</small><strong class="num" style="font-size:18px;color:var(--gold)">${gmv} ج.م (${st.orders.length} طلب)</strong></div>
-        <div class="kpi" style="padding:10px"><small>رصيد المحفظة</small><strong class="num" style="font-size:18px">${st.walletBalance} ج.م</strong></div>
+        <div class="kpi" style="padding:10px"><small>رصيد المحفظة / AI Credits</small><strong class="num" style="font-size:16px">${st.walletBalance} ج.م | ${st.aiCredits||0} Credit</strong></div>
       `;
       document.getElementById('dosActions').innerHTML = `
         <a class="btn btn-g" href="${waLink(u.phone, 'أهلاً ' + u.name + '، معاك إدارة منصة Dukkanak بخصوص طلب تفعيل متجرك (' + u.storeName + ').')}" target="_blank">مراسلة التاجر واتساب</a>
         <a class="btn btn-o" href="store.html?store=${u.storeSlug}" target="_blank">فتح متجره لايف</a>
         <button class="btn btn-g" onclick="setPlan('${u.email}','approved','free')">اعتماد عادية (1%)</button>
         <button class="btn btn-gold" onclick="setPlan('${u.email}','approved','pro',30)">اعتماد/تجديد Pro (30 يوم)</button>
+        <button class="btn btn-o" onclick="grantCredits('${u.email}', ${i})">شحن/خصم Credits (2 ج.م)</button>
         <button class="btn btn-r" onclick="setPlan('${u.email}','suspended',null)">إيقاف الحساب</button>
       `;
       document.getElementById('dosKyc').innerHTML = [
@@ -230,6 +231,13 @@
       document.getElementById('zoomTitle').textContent = title;
       document.getElementById('zoomImg').src = src;
       document.getElementById('imgZoomModal').classList.add('open');
+    }
+
+    function grantCredits(email, idx) {
+      const val = prompt('أدخل عدد الكريديتس المراد إضافتها (مثال: 50 لشحن 50 كريديت بـ 100 ج.م، أو -10 للخصم):', '50');
+      if (!val) return;
+      KARTO.adminGrantCredits(email, Number(val));
+      STATE = KARTO.loadState(); renderHQ(); openDossier(idx);
     }
 
     function setPlan(email, status, plan, days = 30) {
