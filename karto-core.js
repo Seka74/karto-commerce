@@ -195,7 +195,10 @@
     if (!data.idFront || !data.idBack || !data.selfieWithId) return { ok: false, error: 'يجب رفع صورة البطاقة (وجه أمامي وخلفي) وصورة السيلفي بالبطاقة لإتمام التسجيل.' };
     if (st.users.some(u => u.email === email)) return { ok: false, error: 'هذا البريد الإلكتروني مسجّل بالفعل — استخدم تسجيل الدخول.' };
 
-    const slug = 'store-' + Date.now().toString(36);
+    const rawSlug = (data.storeSlug || data.storeName || '').trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+    if (!rawSlug || rawSlug.length < 3) return { ok: false, error: 'اكتب رابط المتجر باللغة الإنجليزية (3 أحرف على الأقل — مثال: cairo-style).' };
+    if (st.stores.some(s => s.slug === rawSlug)) return { ok: false, error: 'رابط المتجر ده محجوز بالفعل — اختر اسماً آخر.' };
+    const slug = rawSlug;
     const refCode = (data.referredBy || localStorage.getItem('karto_ref') || '').trim().toUpperCase();
 
     const user = {
