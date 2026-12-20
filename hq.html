@@ -73,8 +73,9 @@
     </div>
 
     <div class="card">
-      <h3 style="margin-bottom:10px">إعدادات بوابة دفع Paymob وربط شحن سكة (Sekka)</h3>
+      <h3 style="margin-bottom:10px">إعدادات Google OAuth وبوابة دفع Paymob وربط شحن سكة (Sekka)</h3>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
+        <input id="gClientId" placeholder="Google OAuth Client ID" />
         <input id="pmKey" placeholder="Paymob API Key" />
         <input id="pmInt" placeholder="Paymob Integration ID" />
         <input id="skKey" placeholder="Sekka API Key (sekka-eg.vercel.app)" />
@@ -145,6 +146,7 @@
       const dfys = (STATE.dfyRequests || []).map(d => `<div style="padding:8px 0;border-bottom:1px solid var(--b)"><strong>[جهّزلي متجري 3,000 ج.م]</strong> ${d.name} • ${d.date}</div>`).join('');
       document.getElementById('hqReqs').innerHTML = (wds + dfys) || '<p style="color:var(--m)">لا توجد طلبات حالياً.</p>';
 
+      document.getElementById('gClientId').value = KARTO.getGoogleClientId();
       document.getElementById('pmKey').value = (STATE.paymobConfig && STATE.paymobConfig.publicKey) || '';
       document.getElementById('pmInt').value = (STATE.paymobConfig && STATE.paymobConfig.integrationId) || '';
       document.getElementById('skKey').value = (STATE.paymobConfig && STATE.paymobConfig.sekkaApiKey) || '';
@@ -153,7 +155,7 @@
     function openDossier(i) {
       const u = STATE.users[i];
       document.getElementById('dosTitle').textContent = `ملف التاجر: ${u.name} (${u.storeName})`;
-      document.getElementById('dosInfo').innerHTML = `البريد: <strong>${u.email}</strong> | الهاتف: <strong>${u.phone}</strong> | طريقة الدخول: <strong>${u.authProvider}</strong> | الإحالة: <strong>${u.referredBy||'مباشر'}</strong> | تاريخ التسجيل: ${u.createdAt}`;
+      document.getElementById('dosInfo').innerHTML = `${u.googlePicture?`<img src="${u.googlePicture}" style="width:42px;height:42px;border-radius:50%;vertical-align:middle;margin-left:10px" />`:''}البريد: <strong>${u.email}</strong> | الهاتف: <strong>${u.phone}</strong> | طريقة الدخول: <strong>${u.authProvider}</strong> | الإحالة: <strong>${u.referredBy||'مباشر'}</strong> | تاريخ التسجيل: ${u.createdAt}`;
       document.getElementById('dosKyc').innerHTML = [
         ['وجه البطاقة الأمامي', u.kyc && u.kyc.idFront],
         ['ظهر البطاقة الخلفي', u.kyc && u.kyc.idBack],
@@ -169,7 +171,7 @@
     }
     function approveWd(i) { STATE.withdrawalRequests[i].status = 'تم التحويل'; KARTO.saveState(STATE); renderHQ(); }
     function saveGateways() {
-      STATE.paymobConfig = { mode: 'live', publicKey: document.getElementById('pmKey').value.trim(), integrationId: document.getElementById('pmInt').value.trim(), sekkaApiKey: document.getElementById('skKey').value.trim() };
+      STATE.paymobConfig = { mode: 'live', googleClientId: document.getElementById('gClientId').value.trim(), publicKey: document.getElementById('pmKey').value.trim(), integrationId: document.getElementById('pmInt').value.trim(), sekkaApiKey: document.getElementById('skKey').value.trim() };
       KARTO.saveState(STATE); alert('تم حفظ المفاتيح بنجاح.');
     }
     function exportBackup() {
