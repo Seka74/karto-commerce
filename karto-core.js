@@ -11,8 +11,8 @@
  */
 (function (global) {
   const FB = 'https://firestore.googleapis.com/v1/projects/fox-systems-store/databases/(default)/documents';
-  const STORAGE_KEY = 'karto_prod_state_v2';
-  const SESSION_KEY = 'karto_user_session_v2';
+  const STORAGE_KEY = 'dukkanak_prod_state_v3';
+  const SESSION_KEY = 'dukkanak_user_session_v3';
   const DEFAULT_GOOGLE_CLIENT_ID = '876345675638-3m731o5b6852qvib8u6k2mv13893dfin.apps.googleusercontent.com';
 
   // Crisp Vector SVG Icons (Zero Emojis!)
@@ -132,13 +132,13 @@
   function syncToCloud(st) {
     try {
       const payload = { fields: { json: { stringValue: JSON.stringify(st).slice(0, 950000) }, updatedAt: { stringValue: new Date().toISOString() } } };
-      fetch(`${FB}/karto_prod_v2/main`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).catch(() => {});
+      fetch(`${FB}/dukkanak_prod_v3/main`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).catch(() => {});
     } catch (_) {}
   }
 
   async function pullFromCloud() {
     try {
-      const res = await fetch(`${FB}/karto_prod_v2/main`);
+      const res = await fetch(`${FB}/dukkanak_prod_v3/main`);
       if (!res.ok) return loadState();
       const doc = await res.json();
       if (doc && doc.fields && doc.fields.json && doc.fields.json.stringValue) {
@@ -233,6 +233,7 @@
       aiCredits: 10,
       whatsappPhone: data.phone.trim(),
       foxPosSyncKey: '',
+      customDomain: '',
       themeId: 'classic-clean',
       ownedThemes: ['classic-clean', 'dark-modern', 'express-cod'],
       customAccent: '',
@@ -240,14 +241,35 @@
       heroTitle: data.storeName.trim(),
       heroSub: 'تسوّق أحدث المنتجات بأفضل الأسعار وتوصيل سريع لجميع المحافظات.',
       shippingProvider: 'sekka',
+      shippingZones: [
+        { name: 'القاهرة والجيزة', fee: 35 },
+        { name: 'الإسكندرية والدلتا', fee: 45 },
+        { name: 'مدن القناة', fee: 50 },
+        { name: 'الصعيد والبحر الأحمر', fee: 65 }
+      ],
       shippingApiKeys: { sekka: '', bosta: '', aramex: '', mylerz: '' },
       pixels: { meta: '', tiktok: '', ga4: '' },
+      sections: [
+        { id: 'hero', name: 'البانر الرئيسي (Hero)', visible: true },
+        { id: 'cats', name: 'شريط التصنيفات', visible: true },
+        { id: 'products', name: 'شبكة المنتجات', visible: true },
+        { id: 'about', name: 'قسم من نحن', visible: true }
+      ],
+      aboutText: 'نقدم منتجات أصلية مختارة بعناية مع توصيل سريع وخدمة عملاء متميزة.',
+      legalPages: {
+        privacy: 'نحترم خصوصيتك ونستخدم بياناتك لتنفيذ وتوصيل طلباتك فقط.',
+        terms: 'الأسعار شاملة كل الرسوم الموضحة في صفحة إتمام الطلب.',
+        shipping: 'يتم التوصيل خلال 24 إلى 72 ساعة عبر شبكة سكة وشركاء الشحن.',
+        refund: 'يمكن الاستبدال أو الاسترجاع خلال 14 يوماً بحالة المنتج الأصلية.'
+      },
+      customPages: [],
+      reviews: [],
       products: [],      // ZERO dummy products!
       coupons: [],       // ZERO dummy coupons!
       staff: [],         // ZERO dummy staff!
       abandonedCarts: [],
       orders: [],        // ZERO dummy orders!
-      auditLog: [{ time: new Date().toTimeString().slice(0, 5), user: data.name.trim(), action: 'إنشاء المتجر (بانتظار مراجعة الإدارة)' }]
+      auditLog: [{ time: new Date().toTimeString().slice(0, 5), user: data.name.trim(), action: 'إنشاء المتجر على دُكّانك (بانتظار مراجعة الإدارة)' }]
     };
 
     st.users.unshift(user);
@@ -369,7 +391,7 @@
       if (c) c.used = (c.used || 0) + 1;
     }
 
-    const orderId = 'KRT-' + (1001 + store.orders.length);
+    const orderId = 'DKN-' + (1001 + store.orders.length);
     const awb = (orderData.shippingPartner === 'sekka' ? 'SKK-' : 'SHP-') + Math.floor(100000 + Math.random() * 900000);
     const order = { id: orderId, date: new Date().toLocaleString('ar-EG'), ...orderData, status: 'جديد', awb, platformFee, affiliateShare, ownerShare };
     store.orders.unshift(order);
