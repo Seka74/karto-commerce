@@ -3,34 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة تحكم التاجر — دُكّانك (Dukkanak)</title>
-  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <title>لوحة تحكم التاجر — دكانك (Dukkanak)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* GENUINELY DISTINCT LIGHT MODE (Mint-Alabaster + Deep Teal + Terracotta) */
+    /* WUILT-EXACT ULTRA-CLEAN LIGHT MODE */
     :root {
-      --bg:#F4FAF7; --s:#FFFFFF; --s2:#E8F4EF; --bd:#D0E4DC; --bd2:#B5D2C7;
-      --t:#0F172A; --t2:#334155; --m:#475569; --p:#0D9488; --p2:#0F766E; --p50:#E6F7F5; --p100:#B2EAE4;
-      --gold:#EA580C; --gold50:#FFF7ED; --err:#D92D20; --err50:#FEF3F2;
-      --sh:0 1px 3px rgba(13,148,136,.07); --sh2:0 4px 12px rgba(13,148,136,.09);
+      --bg:#F9FAFB; --s:#FFFFFF; --s2:#F2F4F7; --bd:#EAECF0; --bd2:#D0D5DD;
+      --t:#101828; --t2:#344054; --m:#667085; --p:#15B79E; --p2:#0E9384; --p50:#F0FDF9; --p100:#CCFBEF;
+      --gold:#F97316; --gold50:#FFF7ED; --err:#D92D20; --err50:#FEF3F2;
+      --btn-t:#FFFFFF; --gold-t:#FFFFFF; --sh:0 1px 2px rgba(16,24,40,.05); --sh2:0 2px 6px rgba(16,24,40,.08);
     }
-    /* GENUINELY DISTINCT DARK MODE (Obsidian Navy + Champagne Gold + Electric Cyan) */
+    /* DISTINCT LUXURY DARK MODE */
     body.dark {
-      --bg:#060913; --s:#0E1526; --s2:#162038; --bd:rgba(234,179,8,.16); --bd2:rgba(234,179,8,.28);
-      --t:#F8FAFC; --t2:#E2E8F0; --m:#94A3B8; --p:#EAB308; --p2:#FDE047; --p50:rgba(234,179,8,.14); --p100:rgba(234,179,8,.24);
-      --gold:#06B6D4; --gold50:rgba(6,182,212,.14); --err:#F87171; --err50:rgba(239,68,68,.14);
+      --bg:#0B1120; --s:#131C31; --s2:#1A2642; --bd:#1E293B; --bd2:#334155;
+      --t:#F8FAFC; --t2:#E2E8F0; --m:#94A3B8; --p:#2DD4BF; --p2:#14B8A6; --p50:rgba(45,212,191,.14); --p100:rgba(45,212,191,.24);
+      --gold:#F59E0B; --gold50:rgba(245,158,11,.15); --err:#F87171; --err50:rgba(239,68,68,.15);
+      --btn-t:#042F2E; --gold-t:#09090B;
     }
     * { box-sizing:border-box; margin:0; padding:0; scrollbar-width:thin; scrollbar-color:var(--p) var(--bg); }
     ::-webkit-scrollbar { width:9px; height:9px; }
     ::-webkit-scrollbar-track { background:var(--bg); }
-    ::-webkit-scrollbar-thumb { background:linear-gradient(180deg,var(--p),var(--gold)); border-radius:999px; border:2px solid var(--bg); }
-    html, body { max-width:100%; overflow-x:clip; font-family:'IBM Plex Sans Arabic',sans-serif; background:var(--bg); color:var(--t); font-size:14px; line-height:1.55; }
-    h1, h2, h3, h4 { font-family:'Alexandria',sans-serif; color:var(--t); }
-    .num { font-family:'Plus Jakarta Sans',sans-serif; direction:ltr; unicode-bidi:embed; }
+    ::-webkit-scrollbar-thumb { background:linear-gradient(180deg,var(--p),var(--p2)); border-radius:999px; border:2px solid var(--bg); }
+    html, body { max-width:100%; overflow-x:clip; font-family:'Cairo','Inter',sans-serif; background:var(--bg); color:var(--t); font-size:14px; line-height:1.65; }
+    h1, h2, h3, h4 { font-family:'Cairo','Inter',sans-serif; color:var(--t); line-height:1.45; }
+    .num { font-family:'Inter',sans-serif; direction:ltr; unicode-bidi:embed; }
 
     /* Fixed 56px Top Utility Bar (Wuilt-style 3px top accent strip!) */
     .top-bar { position:sticky; top:0; z-index:50; height:56px; background:var(--s); border-top:3px solid var(--p); border-bottom:1px solid var(--bd); padding:0 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
     .tb-brand { display:flex; align-items:center; gap:10px; font-family:'Alexandria',sans-serif; font-weight:900; font-size:17px; color:var(--t); text-decoration:none; }
-    .tb-mark { width:30px; height:30px; border-radius:8px; background:var(--p); color:#fff; display:grid; place-items:center; font-size:15px; }
+    .tb-mark { width:30px; height:30px; border-radius:8px; background:var(--p); color:var(--btn-t); display:grid; place-items:center; font-size:15px; font-weight:800; }
     .tb-act { display:flex; align-items:center; gap:8px; }
     .avatar { width:32px; height:32px; border-radius:999px; background:var(--p50); color:var(--p); border:1px solid var(--p100); display:grid; place-items:center; font-weight:800; font-size:12px; }
 
@@ -48,13 +49,12 @@
 
     /* Pill & Clean Buttons */
     .btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:8px 16px; border-radius:999px; font-family:inherit; font-weight:700; font-size:13px; border:1px solid transparent; cursor:pointer; text-decoration:none; transition:.15s; white-space:nowrap; }
-    .btn-p { background:var(--p); color:#FFFFFF; }
-    body.dark .btn-p { color:#09090B; }
-    .btn-p:hover { background:var(--p2); }
-    .btn-o { background:var(--s); border-color:var(--bd2); color:var(--t2); box-shadow:var(--sh); }
+    .btn-p { background:var(--p); color:var(--btn-t); }
+    .btn-p:hover { background:var(--p2); color:var(--btn-t); }
+    .btn-o { background:var(--s); border-color:var(--bd2); color:var(--t); box-shadow:var(--sh); }
     .btn-o:hover { background:var(--s2); color:var(--t); }
     .btn-dark { background:#101828; color:#FFFFFF; }
-    .btn-gold { background:var(--gold); color:#FFFFFF; }
+    .btn-gold { background:var(--gold); color:var(--gold-t); }
     .btn-err { background:var(--err50); color:var(--err); border-color:rgba(217,45,32,.25); }
 
     /* Cards & Grids */
@@ -110,7 +110,7 @@
 <body>
   <!-- TOP UTILITY BAR (56px Wuilt-Class) -->
   <header class="top-bar">
-    <a class="tb-brand" href="index.html"><span class="tb-mark">د</span><span>دُكّانك <small style="font-size:12px;color:var(--m);font-weight:600">لوحة التاجر</small></span></a>
+    <a class="tb-brand" href="index.html"><span class="tb-mark">د</span><span>دكانك <small style="font-size:12px;color:var(--m);font-weight:600">لوحة التاجر</small></span></a>
     <div class="tb-act">
       <a class="btn btn-o" id="topPreviewBtn" href="store.html" target="_blank">معاينة المتجر</a>
       <button class="btn btn-o" onclick="toggleThemeMode()" title="تبديل الوضع الليلي/النهاري">الوضع الليلي</button>
