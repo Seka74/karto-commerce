@@ -194,6 +194,12 @@
       <h3 style="margin-bottom:6px;font-size:18px">عن المتجر</h3>
       <p id="aboutText" style="color:var(--m);font-size:14px">نقدم منتجات أصلية مختارة بعناية مع شحن سريع لجميع المحافظات عبر سكة.</p>
     </section>
+
+    <section id="funnelBox" style="display:none;background:var(--s);border:2px solid var(--a);border-radius:var(--r);padding:24px;margin:20px 0 36px"></section>
+
+    <div id="poweredBy" style="text-align:center;font-size:12.5px;color:var(--m);padding:12px 0 24px">
+      مدعوم من <a href="index.html" style="color:var(--a);font-weight:700;text-decoration:none">Dukkanak</a> • <a href="track.html" style="color:var(--m);text-decoration:underline">تتبع طلبك</a>
+    </div>
   </main>
 
   <!-- PRODUCT DETAIL MODAL (Gallery + Buy Now + Attributes) -->
@@ -255,6 +261,7 @@
 
     const params = new URLSearchParams(location.search);
     const storeSlug = params.get('store') || '';
+    const funnelPid = params.get('funnel') || '';
     let activeThemeId = params.get('theme') || '';
     const isPreview = params.get('preview') === '1';
 
@@ -306,6 +313,14 @@
           <div class="pprice"><span class="num">${p.price} ج.م</span>${p.oldPrice?`<s class="num">${p.oldPrice} ج.م</s>`:''}</div>
           <p style="color:var(--m);font-size:13.5px">${p.desc || p.shortDesc || ''}</p>
           ${p.attrs && p.attrs.length ? `<div style="border-top:1px solid var(--bd);padding-top:8px;font-size:12.5px">${p.attrs.map(a=>`<div><strong>${a.k}:</strong> ${a.v}</div>`).join('')}</div>` : ''}
+          <div style="border-top:1px solid var(--bd);padding-top:10px">
+            <strong style="font-size:13px;display:block;margin-bottom:6px">عروض الكميات (Quantity Breaks):</strong>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+              <button class="vchip on" onclick="addBundle('${p.id}',1,0)">قطعة 1<br/><span class="num">${p.price} ج.م</span></button>
+              <button class="vchip" onclick="addBundle('${p.id}',2,0.10)">قطعتين (-10%)<br/><span class="num">${Math.round(p.price*2*0.9)} ج.م</span></button>
+              <button class="vchip" onclick="addBundle('${p.id}',3,0.20)">3 قطع (-20%)<br/><span class="num">${Math.round(p.price*3*0.8)} ج.م</span></button>
+            </div>
+          </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto">
             <button class="btn" onclick="addToCart('${p.id}');document.getElementById('pdModal').classList.remove('open')">أضف للسلة</button>
             <button class="btn" style="background:var(--a)" onclick="addToCart('${p.id}');document.getElementById('pdModal').classList.remove('open');openCart()">اشتري دلوقتي</button>
@@ -340,6 +355,14 @@
           </div>
         </div>`;
       }).join('');
+    }
+
+    function addBundle(pid, qty, disc) {
+      const p = PRODUCTS.find(x => x.id === pid); if (!p) return;
+      const unit = Math.round(p.price * (1 - disc));
+      CART.push({ id: p.id, name: p.name + (disc ? ` (عرض ${qty} قطع)` : ''), price: unit, variant: 'باقة', qty });
+      document.getElementById('pdModal').classList.remove('open');
+      updateCartUI(); openCart();
     }
 
     function addToCart(pid) {
@@ -388,11 +411,15 @@
     }
     function updateSummary() {
       const { subtotal, discount, shipFee, total } = calcTotals();
+      const gov = document.getElementById('oGov') ? document.getElementById('oGov').value : '';
+      const rule = STORE && STORE.codDepositRule;
+      const needsDep = rule && rule.enabled && (total >= (rule.minTotal || 1500) || (rule.remoteGovs || []).includes(gov));
       document.getElementById('sumBox').innerHTML = `
         <div class="sum-row"><span>المجموع</span><strong class="num">${subtotal} ج.م</strong></div>
         ${discount ? `<div class="sum-row" style="color:#10B981"><span>الخصم</span><strong class="num">-${discount} ج.م</strong></div>` : ''}
         <div class="sum-row"><span>الشحن (${SHIP==='sekka'?'سكة السريع':'بوسطة'})</span><strong class="num">${shipFee} ج.م</strong></div>
         <div class="sum-row" style="font-size:16px;border-top:1px solid var(--bd);padding-top:6px"><span>الإجمالي</span><strong class="num" style="color:var(--a)">${total} ج.م</strong></div>
+        ${needsDep ? `<div style="margin-top:6px;padding:8px;border-radius:8px;background:rgba(249,115,22,.14);color:#F97316;font-size:12px;font-weight:700">ملاحظة عربون الشحن الذكي: يتطلب هذا الطلب عربون شحن ${rule.depositAmount} ج.م عبر Paymob/إنستاباي لتأكيد الشحن الفوري.</div>` : ''}
       `;
     }
 
@@ -437,6 +464,30 @@
       const tid = activeThemeId || (STORE && STORE.themeId) || 'noir-atelier';
       document.getElementById('themeSwitcher').innerHTML = KARTO.THEMES.map(t => `<option value="${t.id}" ${tid===t.id?'selected':''}>${t.name} (${t.badge})</option>`).join('');
       applyThemeVisuals(tid);
+      if (STORE && (STORE.addons || []).includes('remove_branding')) document.getElementById('poweredBy').style.display = 'none';
+      if (funnelPid) {
+        const fp = PRODUCTS.find(x => x.id === funnelPid) || PRODUCTS[0];
+        if (fp) {
+          document.querySelector('.hero').style.display = 'none';
+          document.getElementById('catBar').style.display = 'none';
+          document.getElementById('pGrid').style.display = 'none';
+          const fb = document.getElementById('funnelBox');
+          fb.style.display = 'block';
+          const img = (fp.imgs && fp.imgs[0]) || fp.img || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80';
+          fb.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start">
+            <div><img src="${img}" style="width:100%;height:340px;object-fit:cover;border-radius:var(--r);margin-bottom:12px"/><h1 style="font-size:26px;margin-bottom:6px">${fp.name}</h1><div class="pprice" style="margin-bottom:10px"><span class="num">${fp.price} ج.م</span>${fp.oldPrice?`<s class="num">${fp.oldPrice} ج.م</s>`:''}</div><p style="color:var(--m);font-size:14px">${fp.desc||fp.shortDesc||''}</p></div>
+            <div style="background:var(--bg);padding:18px;border-radius:var(--r);border:1px solid var(--bd)">
+              <h3 style="margin-bottom:10px">اطلب الآن مباشرة — 1-Product Funnel</h3>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px">
+                <button class="vchip on" onclick="addBundle('${fp.id}',1,0)">قطعة 1<br/>${fp.price} ج.م</button>
+                <button class="vchip" onclick="addBundle('${fp.id}',2,0.10)">قطعتين (-10%)<br/>${Math.round(fp.price*2*0.9)} ج.م</button>
+                <button class="vchip" onclick="addBundle('${fp.id}',3,0.20)">3 قطع (-20%)<br/>${Math.round(fp.price*3*0.8)} ج.م</button>
+              </div>
+              <button class="btn" style="width:100%;padding:13px;font-size:15px" onclick="addBundle('${fp.id}',1,0)">اطلب الآن (دفع عند الاستلام + شحن سكة)</button>
+            </div>
+          </div>`;
+        }
+      }
       renderCats();
       renderProducts();
       updateCartUI();
