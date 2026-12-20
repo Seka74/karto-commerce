@@ -77,15 +77,23 @@
     { name: 'الصعيد والبحر الأحمر', fee: 65 }
   ];
 
+  const ADDONS = [
+    { id: 'whatsapp_bot', name: 'بوت تأكيد الطلبات واتساب', price: 250, period: 'شهرياً', desc: 'إرسال رسائل تأكيد تلقائية للعميل واسترجاع السلات المتروكة لتقليل المرتجعات.' },
+    { id: 'google_sheets', name: 'ربط Google Sheets تلقائياً', price: 150, period: 'شهرياً', desc: 'تسجيل كل أوردر جديد أوتوماتيك في شيت جوجل لمراجعة فريق الكول سنتر.' },
+    { id: 'instant_alert', name: 'إشعارات الطلبات الفورية (تليجرام/واتساب)', price: 100, period: 'شهرياً', desc: 'تنبيه لحظي على موبايلك فور وصول أي طلب جديد لتأكيده خلال دقيقة.' },
+    { id: 'remove_branding', name: 'إزالة شعار Dukkanak (White-Label)', price: 300, period: 'شهرياً', desc: 'إخفاء عبارة «مدعوم من Dukkanak» من فوتر متجرك بالكامل.' }
+  ];
+
   // 100% CLEAN EMPTY PRODUCTION STATE — ZERO DUMMY DATA!
   function emptyState() {
     return {
       platformOwnerBalance: 0,
-      platformStats: { totalGmv: 0, totalOrders: 0, proRevenue: 0, themeRevenue: 0, dfyRevenue: 0 },
+      platformStats: { totalGmv: 0, totalOrders: 0, proRevenue: 0, themeRevenue: 0, dfyRevenue: 0, creditsRevenue: 0, addonsRevenue: 0 },
       paymobConfig: { mode: 'sandbox', publicKey: '', integrationId: '', iframeId: '', sekkaApiKey: '', googleClientId: DEFAULT_GOOGLE_CLIENT_ID },
-      users: [],       // Registered accounts with Google/Email + KYC (Front ID, Back ID, Selfie) + status + approvedPlan + proExpiresAt + activityLog
-      stores: [],      // Real merchant-created stores ONLY (0 fake stores)
-      affiliates: [],  // Real registered media buyers / bloggers ONLY (0 fake affiliates)
+      returnedPhones: {}, // Shared Fake Order Shield: { phone: { count, lastStore, lastDate } }
+      users: [],
+      stores: [],
+      affiliates: [],
       walletRequests: [],
       withdrawalRequests: [],
       dfyRequests: []
@@ -233,7 +241,10 @@
       referredBy: refCode,
       walletBalance: 0,
       salesBalance: 0,
-      aiCredits: 10,
+      aiCredits: 0,
+      adSpend: 0,
+      addons: [],
+      codDepositRule: { enabled: false, minTotal: 1500, depositAmount: 50, remoteGovs: ['الصعيد والبحر الأحمر'] },
       whatsappPhone: data.phone.trim(),
       foxPosSyncKey: '',
       customDomain: '',
@@ -374,11 +385,12 @@
       if (store.referredBy) {
         const aff = st.affiliates.find(a => a.code === store.referredBy);
         if (aff) {
-          affiliateShare = +(platformFee * 0.20).toFixed(2);
+          const rate = (aff.signups || 0) >= 25 ? 0.25 : 0.20; // VIP Partner 25% at 25+ stores!
+          affiliateShare = +(platformFee * rate).toFixed(2);
           ownerShare = +(platformFee - affiliateShare).toFixed(2);
           aff.earnedBalance = +(aff.earnedBalance + affiliateShare).toFixed(2);
           aff.referredGmv = +(aff.referredGmv + orderData.total).toFixed(2);
-          aff.history.unshift({ date: new Date().toISOString().slice(0, 10), desc: `20% تلقائي من عمولة 1% — متجر ${store.name} (أوردر ${orderData.total} ج.م)`, amount: affiliateShare });
+          aff.history.unshift({ date: new Date().toISOString().slice(0, 10), desc: `${Math.round(rate*100)}% تلقائي من عمولة 1% — متجر ${store.name} (أوردر ${orderData.total} ج.م)`, amount: affiliateShare });
         }
       }
       st.platformOwnerBalance = +(st.platformOwnerBalance + ownerShare).toFixed(2);
@@ -403,6 +415,82 @@
     logUserActivity(st, store.ownerEmail, `استقبال أوردر جديد ${orderId} بقيمة ${orderData.total} ج.م (بوليصة ${awb})`);
     saveState(st);
     return { ok: true, order };
+  }
+
+  // AI Credits Engine: 1 Credit = 2 EGP (from merchant wallet OR granted by Super Admin!)
+  function buyCredits(storeSlug, credits, customPriceEgp) {
+    const st = loadState();
+    const store = st.stores.find(s => s.slug === storeSlug);
+    const qty = Math.max(1, Math.floor(Number(credits) || 0));
+    const cost = customPriceEgp != null ? Number(customPriceEgp) : qty * 2;
+    if (!store) return { ok: false, error: 'المتجر غير موجود.' };
+    if (store.walletBalance < cost) return { ok: false, error: `رصيد المحفظة غير كافٍ — المطلوب ${cost} ج.م (${qty} كريديت × 2 ج.م).` };
+    store.walletBalance = +(store.walletBalance - cost).toFixed(2);
+    store.aiCredits = (store.aiCredits || 0) + qty;
+    st.platformOwnerBalance = +(st.platformOwnerBalance + cost).toFixed(2);
+    st.platformStats.creditsRevenue = (st.platformStats.creditsRevenue || 0) + cost;
+    logUserActivity(st, store.ownerEmail, `شراء ${qty} AI Credit من المحفظة بقيمة ${cost} ج.م`);
+    saveState(st);
+    return { ok: true, aiCredits: store.aiCredits, walletBalance: store.walletBalance };
+  }
+
+  function adminGrantCredits(email, deltaCredits) {
+    const st = loadState();
+    const store = st.stores.find(s => s.ownerEmail === email);
+    const d = Math.trunc(Number(deltaCredits) || 0);
+    if (!store || !d) return { ok: false };
+    store.aiCredits = Math.max(0, (store.aiCredits || 0) + d);
+    if (d > 0) {
+      const val = d * 2;
+      st.platformOwnerBalance = +(st.platformOwnerBalance + val).toFixed(2);
+      st.platformStats.creditsRevenue = (st.platformStats.creditsRevenue || 0) + val;
+    }
+    logUserActivity(st, email, `تعديل كريديتس AI من السوبر أدمن (${d > 0 ? '+' + d : d} كريديت — الرصيد الآن ${store.aiCredits})`);
+    saveState(st);
+    return { ok: true, aiCredits: store.aiCredits };
+  }
+
+  function consumeCredit(storeSlug, taskLabel) {
+    const st = loadState();
+    const store = st.stores.find(s => s.slug === storeSlug);
+    if (!store) return { ok: false, error: 'المتجر غير موجود.' };
+    if ((store.aiCredits || 0) < 1) return { ok: false, error: 'رصيد الكريديتس 0 — اشحن كريديتس من محفظتك (1 Credit = 2 ج.م) لتنفيذ المهمة.' };
+    store.aiCredits -= 1;
+    logUserActivity(st, store.ownerEmail, `استخدام 1 AI Credit: ${taskLabel} (المتبقي ${store.aiCredits})`);
+    saveState(st);
+    return { ok: true, remaining: store.aiCredits };
+  }
+
+  function buyAddon(storeSlug, addonId) {
+    const st = loadState();
+    const store = st.stores.find(s => s.slug === storeSlug);
+    const ad = ADDONS.find(a => a.id === addonId);
+    if (!store || !ad) return { ok: false, error: 'الإضافة غير موجودة.' };
+    store.addons = store.addons || [];
+    if (store.addons.includes(addonId)) return { ok: true, alreadyOwned: true };
+    if (store.walletBalance < ad.price) return { ok: false, error: `رصيد المحفظة غير كافٍ — سعر الإضافة ${ad.price} ج.م.` };
+    store.walletBalance = +(store.walletBalance - ad.price).toFixed(2);
+    store.addons.push(addonId);
+    st.platformOwnerBalance = +(st.platformOwnerBalance + ad.price).toFixed(2);
+    st.platformStats.addonsRevenue = (st.platformStats.addonsRevenue || 0) + ad.price;
+    logUserActivity(st, store.ownerEmail, `تفعيل إضافة: ${ad.name} (${ad.price} ج.م)`);
+    saveState(st);
+    return { ok: true };
+  }
+
+  function flagReturnedPhone(phone, storeName) {
+    const clean = String(phone || '').replace(/\D/g, '');
+    if (!clean) return;
+    const st = loadState();
+    st.returnedPhones = st.returnedPhones || {};
+    const ex = st.returnedPhones[clean] || { count: 0 };
+    st.returnedPhones[clean] = { count: ex.count + 1, lastStore: storeName, lastDate: new Date().toLocaleDateString('ar-EG') };
+    saveState(st);
+  }
+
+  function getPhoneRisk(st, phone) {
+    const clean = String(phone || '').replace(/\D/g, '');
+    return (st && st.returnedPhones && st.returnedPhones[clean]) || null;
   }
 
   // Buy Luxury Theme (500 EGP one-time)
@@ -467,9 +555,10 @@
   }
 
   global.KARTO = {
-    ICO, THEMES, PREVIEW_ONLY_PRODUCTS, SHIPPING_PARTNERS, GOVS,
+    ICO, THEMES, PREVIEW_ONLY_PRODUCTS, SHIPPING_PARTNERS, GOVS, ADDONS,
     loadState, saveState, pullFromCloud, getSession, setSession, clearSession,
     logUserActivity, compressImage, registerMerchant, loginMerchant, loginMerchantWithGoogle, getGoogleClientId,
-    getTheme, getShippingPartner, trackAffiliateVisit, placeOrder, buyTheme, adminSetUserPlan
+    getTheme, getShippingPartner, trackAffiliateVisit, placeOrder, buyTheme, adminSetUserPlan,
+    buyCredits, adminGrantCredits, consumeCredit, buyAddon, flagReturnedPhone, getPhoneRisk
   };
 })(window);
