@@ -3,22 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة تحكم التاجر — كارتو (Karto)</title>
+  <title>لوحة تحكم التاجر — دُكّانك (Dukkanak)</title>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* Wuilt-Class Untitled-UI Light Theme (with 1-Click Dark Mode Support!) */
+    /* GENUINELY DISTINCT LIGHT MODE (Mint-Alabaster + Deep Teal + Terracotta) */
     :root {
-      --bg:#F9FAFB; --s:#FFFFFF; --s2:#F2F4F7; --bd:#EAECF0; --bd2:#D0D5DD;
-      --t:#101828; --t2:#344054; --m:#667085; --p:#059669; --p2:#047857; --p50:#ECFDF5; --p100:#D1FAE5;
-      --gold:#D97706; --gold50:#FFFBEB; --err:#D92D20; --err50:#FEF3F2;
-      --sh:0 1px 2px rgba(16,24,40,.05); --sh2:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.05);
+      --bg:#F4FAF7; --s:#FFFFFF; --s2:#E8F4EF; --bd:#D0E4DC; --bd2:#B5D2C7;
+      --t:#0F172A; --t2:#334155; --m:#475569; --p:#0D9488; --p2:#0F766E; --p50:#E6F7F5; --p100:#B2EAE4;
+      --gold:#EA580C; --gold50:#FFF7ED; --err:#D92D20; --err50:#FEF3F2;
+      --sh:0 1px 3px rgba(13,148,136,.07); --sh2:0 4px 12px rgba(13,148,136,.09);
     }
+    /* GENUINELY DISTINCT DARK MODE (Obsidian Navy + Champagne Gold + Electric Cyan) */
     body.dark {
-      --bg:#0B0F17; --s:#111827; --s2:#1F2937; --bd:rgba(255,255,255,.09); --bd2:rgba(255,255,255,.16);
-      --t:#F9FAFB; --t2:#E5E7EB; --m:#9CA3AF; --p:#10B981; --p2:#34D399; --p50:rgba(16,185,129,.14); --p100:rgba(16,185,129,.22);
-      --gold:#F59E0B; --gold50:rgba(245,158,11,.14); --err:#F87171; --err50:rgba(239,68,68,.14);
+      --bg:#060913; --s:#0E1526; --s2:#162038; --bd:rgba(234,179,8,.16); --bd2:rgba(234,179,8,.28);
+      --t:#F8FAFC; --t2:#E2E8F0; --m:#94A3B8; --p:#EAB308; --p2:#FDE047; --p50:rgba(234,179,8,.14); --p100:rgba(234,179,8,.24);
+      --gold:#06B6D4; --gold50:rgba(6,182,212,.14); --err:#F87171; --err50:rgba(239,68,68,.14);
     }
-    * { box-sizing:border-box; margin:0; padding:0; }
+    * { box-sizing:border-box; margin:0; padding:0; scrollbar-width:thin; scrollbar-color:var(--p) var(--bg); }
+    ::-webkit-scrollbar { width:9px; height:9px; }
+    ::-webkit-scrollbar-track { background:var(--bg); }
+    ::-webkit-scrollbar-thumb { background:linear-gradient(180deg,var(--p),var(--gold)); border-radius:999px; border:2px solid var(--bg); }
     html, body { max-width:100%; overflow-x:clip; font-family:'IBM Plex Sans Arabic',sans-serif; background:var(--bg); color:var(--t); font-size:14px; line-height:1.55; }
     h1, h2, h3, h4 { font-family:'Alexandria',sans-serif; color:var(--t); }
     .num { font-family:'Plus Jakarta Sans',sans-serif; direction:ltr; unicode-bidi:embed; }
@@ -45,6 +49,7 @@
     /* Pill & Clean Buttons */
     .btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:8px 16px; border-radius:999px; font-family:inherit; font-weight:700; font-size:13px; border:1px solid transparent; cursor:pointer; text-decoration:none; transition:.15s; white-space:nowrap; }
     .btn-p { background:var(--p); color:#FFFFFF; }
+    body.dark .btn-p { color:#09090B; }
     .btn-p:hover { background:var(--p2); }
     .btn-o { background:var(--s); border-color:var(--bd2); color:var(--t2); box-shadow:var(--sh); }
     .btn-o:hover { background:var(--s2); color:var(--t); }
@@ -105,7 +110,7 @@
 <body>
   <!-- TOP UTILITY BAR (56px Wuilt-Class) -->
   <header class="top-bar">
-    <a class="tb-brand" href="index.html"><span class="tb-mark">K</span><span>كارتو <small style="font-size:12px;color:var(--m);font-weight:600">لوحة التاجر</small></span></a>
+    <a class="tb-brand" href="index.html"><span class="tb-mark">د</span><span>دُكّانك <small style="font-size:12px;color:var(--m);font-weight:600">لوحة التاجر</small></span></a>
     <div class="tb-act">
       <a class="btn btn-o" id="topPreviewBtn" href="store.html" target="_blank">معاينة المتجر</a>
       <button class="btn btn-o" onclick="toggleThemeMode()" title="تبديل الوضع الليلي/النهاري">الوضع الليلي</button>
@@ -128,6 +133,7 @@
       <button class="nbtn" onclick="go('abandoned',this)" id="n-abandoned"></button>
       <button class="nbtn" onclick="go('products',this)" id="n-products"></button>
       <button class="nbtn" onclick="go('collections',this)" id="n-collections"></button>
+      <button class="nbtn" onclick="go('customers',this)" id="n-customers"></button>
       <button class="nbtn" onclick="go('shipping',this)" id="n-shipping"></button>
       <button class="nbtn" onclick="go('discounts',this)" id="n-discounts"></button>
       <button class="nbtn" onclick="go('wallet',this)" id="n-wallet"></button>
@@ -135,6 +141,7 @@
       <div class="sec-lbl">المتجر الإلكتروني (ONLINE STORE)</div>
       <button class="nbtn" onclick="go('themes',this)" id="n-themes"></button>
       <button class="nbtn" onclick="go('appearance',this)" id="n-appearance"></button>
+      <button class="nbtn" onclick="go('legal',this)" id="n-legal"></button>
       <button class="nbtn" onclick="go('analytics',this)" id="n-analytics"></button>
       <button class="nbtn" onclick="go('apps',this)" id="n-apps"></button>
 
@@ -199,7 +206,7 @@
       <!-- 2. ORDERS -->
       <div class="panel" id="p-orders">
         <div class="card">
-          <div class="card-h"><h3>الطلبات (Orders)</h3><button class="btn btn-o" onclick="exportOrdersCsv()">تصدير CSV</button></div>
+          <div class="card-h"><h3>الطلبات (Orders)</h3><div style="display:flex;gap:8px"><button class="btn btn-p" onclick="createManualOrder()">+ طلب يدوي</button><button class="btn btn-o" onclick="exportOrdersCsv()">تصدير CSV</button></div></div>
           <div class="ptabs">
             <button class="ptab active" onclick="filterOrders('all',this)">الكل</button>
             <button class="ptab" onclick="filterOrders('جديد',this)">جديد</button>
@@ -347,6 +354,34 @@
         </div>
       </div>
 
+      <!-- 5B. CUSTOMERS -->
+      <div class="panel" id="p-customers">
+        <div class="card">
+          <div class="card-h"><h3>العملاء (Customers)</h3></div>
+          <div id="customersList"></div>
+        </div>
+      </div>
+
+      <!-- 10B. LEGAL PAGES & CUSTOM DOMAIN -->
+      <div class="panel" id="p-legal">
+        <div class="g2">
+          <div class="card">
+            <div class="card-h"><h3>الصفحات القانونية (Legal Pages)</h3></div>
+            <div class="field"><label>سياسة الخصوصية</label><textarea id="lgPriv" rows="2"></textarea></div>
+            <div class="field"><label>سياسة الشحن والتوصيل</label><textarea id="lgShip" rows="2"></textarea></div>
+            <div class="field"><label>سياسة الاستبدال والاسترجاع</label><textarea id="lgRef" rows="2"></textarea></div>
+            <button class="btn btn-p" onclick="saveLegal()">حفظ الصفحات القانونية</button>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>الدومين الخاص (Custom Domain &amp; SSL)</h3></div>
+            <div class="field"><label>الدومين الفرعي المجاني</label><input id="subDomIn" readonly /></div>
+            <div class="field"><label>ربط دومين خاص (مثال: mybrand.com)</label><input id="cusDomIn" placeholder="www.mybrand.com" /></div>
+            <p style="font-size:12px;color:var(--m);margin-bottom:10px">وجّه سجل CNAME في إعدادات الدومين إلى <code>seka74.github.io</code> لتفعيل شهادة SSL تلقائياً.</p>
+            <button class="btn btn-p" onclick="saveLegal()">حفظ الدومين</button>
+          </div>
+        </div>
+      </div>
+
       <!-- 6. SHIPPING (SEKKA + BOSTA/ARAMEX/MYLERZ/J&T) -->
       <div class="panel" id="p-shipping">
         <div class="card">
@@ -489,9 +524,9 @@
   <script>
     const navItems = [
       ['n-home','store','الرئيسية'],['n-orders','bag','الطلبات'],['n-abandoned','tag','السلات المتروكة'],
-      ['n-products','bag','المنتجات'],['n-collections','tag','التصنيفات'],['n-shipping','truck','الشحن وسكة'],
+      ['n-products','bag','المنتجات'],['n-collections','tag','التصنيفات'],['n-customers','users','العملاء'],['n-shipping','truck','الشحن وسكة'],
       ['n-discounts','tag','الخصومات والكوبونات'],['n-wallet','wallet','المحفظة وPaymob'],
-      ['n-themes','palette','الثيمات (13)'],['n-appearance','palette','المظهر والتخصيص'],
+      ['n-themes','palette','الثيمات (13)'],['n-appearance','palette','المظهر والتخصيص'],['n-legal','shield','الصفحات القانونية والدومين'],
       ['n-analytics','chart','التحليلات والتقارير'],['n-apps','spark','مركز التطبيقات وFOX'],
       ['n-general','shield','الإعدادات والضرائب'],['n-staff','users','الموظفين والصلاحيات'],['n-devtools','lock','أدوات المطورين']
     ];
@@ -562,7 +597,7 @@
           <td class="num" style="color:var(--gold)">${o.platformFee} ج.م</td>
           <td>${o.shippingPartner==='sekka'?'سكة (Sekka)':o.shippingPartner}<br/><small class="num" style="color:var(--p)">${o.awb}</small></td>
           <td><span class="badge">${o.status}</span></td>
-          <td><select onchange="setOrderStatus('${o.id}',this.value)" style="padding:5px 8px;border-radius:8px;border:1px solid var(--bd2);background:var(--s);color:var(--t);font-family:inherit;font-size:12px">${['جديد','مؤكد','قيد الشحن','تم التسليم','مرتجع'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select></td>
+          <td><select onchange="setOrderStatus('${o.id}',this.value)" style="padding:5px 8px;border-radius:8px;border:1px solid var(--bd2);background:var(--s);color:var(--t);font-family:inherit;font-size:12px">${['جديد','مؤكد','قيد الشحن','تم التسليم','مرتجع'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select> <button class="btn btn-o" style="padding:4px 9px;font-size:11.5px" onclick="printOrderInvoice('${o.id}')">طباعة</button></td>
         </tr>
       `).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--m);padding:26px">لا توجد طلبات حتى الآن.</td></tr>';
 
@@ -584,6 +619,18 @@
       // Collections
       const cats = [...new Set(STORE.products.map(p => p.cat || 'عام'))];
       document.getElementById('collectionsList').innerHTML = cats.map(c => `<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bd)"><strong>${c}</strong><span class="badge">${STORE.products.filter(p=>(p.cat||'عام')===c).length} منتج</span></div>`).join('') || '<p style="color:var(--m)">تُنشأ التصنيفات تلقائياً عند إضافة منتجاتك.</p>';
+
+      // Customers auto-aggregated from real orders
+      const cmap = {};
+      STORE.orders.forEach(o => { const k = o.phone || o.customer; if (!cmap[k]) cmap[k] = { name: o.customer, phone: o.phone, orders: 0, spent: 0 }; cmap[k].orders++; cmap[k].spent += o.total; });
+      document.getElementById('customersList').innerHTML = Object.values(cmap).map(c => `<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bd)"><div><strong>${c.name}</strong><br/><small style="color:var(--m)">${c.phone}</small></div><div style="text-align:left"><strong class="num" style="color:var(--p)">${c.spent} ج.م</strong><br/><small style="color:var(--m)">${c.orders} طلب</small></div></div>`).join('') || '<p style="color:var(--m)">يظهر عملاؤك الحقيقيون تلقائياً هنا مع أول طلب.</p>';
+
+      // Legal & Domain
+      document.getElementById('lgPriv').value = (STORE.legalPages && STORE.legalPages.privacy) || '';
+      document.getElementById('lgShip').value = (STORE.legalPages && STORE.legalPages.shipping) || '';
+      document.getElementById('lgRef').value = (STORE.legalPages && STORE.legalPages.refund) || '';
+      document.getElementById('subDomIn').value = `https://seka74.github.io/karto-commerce/store.html?store=${STORE.slug}`;
+      document.getElementById('cusDomIn').value = STORE.customDomain || '';
 
       // Abandoned
       document.getElementById('abandonedList').innerHTML = (STORE.abandonedCarts||[]).map(a => `<div style="padding:10px 0;border-bottom:1px solid var(--bd)">${a.customer} — ${a.total} ج.م</div>`).join('') || '<p style="color:var(--m)">لا توجد سلات متروكة حالياً.</p>';
@@ -626,6 +673,26 @@
       document.getElementById('devApiKey').value = 'krt_live_' + STORE.slug;
 
       document.getElementById('staffList').innerHTML = (STORE.staff||[]).map((s,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)"><div><strong>${s.name}</strong> <span class="badge">${s.roleLabel}</span><br/><small style="color:var(--m)">${s.email}</small></div><button class="btn btn-err" style="padding:4px 9px" onclick="delStaff(${i})">إزالة</button></div>`).join('') || '<p style="color:var(--m)">لا يوجد موظفون مضافون.</p>';
+    }
+
+    function createManualOrder() {
+      const customer = prompt('اسم العميل:'); if (!customer) return;
+      const phone = prompt('رقم موبايل العميل:') || '';
+      const total = Number(prompt('إجمالي الطلب (ج.م):') || 0); if (!total) return;
+      const r = KARTO.placeOrder(STORE.slug, { customer, phone, gov: 'القاهرة والجيزة', address: 'طلب يدوي', items: [{ name: 'طلب يدوي', price: total, qty: 1 }], subtotal: total, discount: 0, shippingFee: 0, total, shippingPartner: STORE.shippingProvider || 'sekka', paymentMethod: 'COD' });
+      if (!r.ok) return alert(r.error);
+      refreshAll();
+    }
+    function printOrderInvoice(id) {
+      const o = STORE.orders.find(x => x.id === id); if (!o) return;
+      const w = window.open('', '_blank', 'width=720,height=820');
+      w.document.write(`<html lang="ar" dir="rtl"><head><title>فاتورة ${o.id}</title><style>body{font-family:Arial,sans-serif;padding:28px;line-height:1.8}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border:1px solid #ddd;padding:8px;text-align:right}</style></head><body><h2>${STORE.name} — فاتورة وبوليصة شحن</h2><p><strong>رقم الطلب:</strong> ${o.id} | <strong>بوليصة الشحن:</strong> ${o.awb} (${o.shippingPartner})</p><p><strong>العميل:</strong> ${o.customer} | <strong>الموبايل:</strong> ${o.phone} | <strong>العنوان:</strong> ${o.gov} - ${o.address}</p><table><thead><tr><th>المنتج</th><th>الكمية</th><th>السعر</th></tr></thead><tbody>${(o.items||[]).map(it=>`<tr><td>${it.name}</td><td>${it.qty}</td><td>${it.price} ج.م</td></tr>`).join('')}</tbody></table><h3>الإجمالي المستحق: ${o.total} ج.م (${o.paymentMethod})</h3><script>window.print();<\/script></body></html>`);
+      w.document.close();
+    }
+    function saveLegal() {
+      STORE.legalPages = { privacy: document.getElementById('lgPriv').value, shipping: document.getElementById('lgShip').value, refund: document.getElementById('lgRef').value };
+      STORE.customDomain = document.getElementById('cusDomIn').value.trim();
+      KARTO.saveState(STATE); alert('تم حفظ الصفحات القانونية والدومين بنجاح.');
     }
 
     function filterOrders(f, btn) { orderFilter = f; document.querySelectorAll('.ptab').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderAll(); }
