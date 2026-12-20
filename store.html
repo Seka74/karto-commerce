@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dukkanak — متجر إلكتروني</title>
+  <link rel="icon" type="image/png" href="assets/dukkanak-icon.png" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root { --bg:#F8FAFC; --s:#FFFFFF; --bd:#E2E8F0; --t:#0F172A; --m:#475569; --a:#0F172A; --btn-bg:#0F172A; --btn-t:#FFFFFF; --r:10px; }
@@ -163,7 +164,7 @@
 
   <header class="sh">
     <div class="wrap sh-in">
-      <div class="sbrand"><span class="slogo" id="sLogo">D</span><span id="sName" style="font-family:'Plus Jakarta Sans',sans-serif">Dukkanak</span></div>
+      <div class="sbrand"><span class="slogo" id="sLogo" style="background:#fff;padding:2px"><img src="assets/dukkanak-icon.png" alt="Dukkanak" /></span><span id="sName" style="font-family:'Plus Jakarta Sans',sans-serif">Dukkanak</span></div>
       <input class="ssearch" id="sSearch" placeholder="ابحث عن منتج..." oninput="renderProducts()" />
       <button class="btn" onclick="openCart()"><span id="icBag"></span><span>السلة (<span id="cartCount">0</span>)</span></button>
     </div>
