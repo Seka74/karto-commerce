@@ -274,7 +274,8 @@
                 <div class="card-h"><h3>معلومات المنتج الأساسية</h3></div>
                 <div class="field"><label>اسم المنتج</label><input id="npName" placeholder="مثال: جاكيت شتوي قطن 100%" /></div>
                 <div class="field"><label><span>وصف مختصر (SEO Recommended)</span><span id="shortCnt" class="num">0/200</span></label><input id="npShort" maxlength="200" oninput="document.getElementById('shortCnt').textContent=this.value.length+'/200'" placeholder="جملة قوية تظهر تحت اسم المنتج وفي محركات البحث" /></div>
-                <div class="field"><label><span>الوصف الكامل</span><button type="button" class="btn btn-gold" style="padding:3px 10px;font-size:11.5px" onclick="genAiDesc()">كتابة بالذكاء الاصطناعي</button></label><textarea id="npDesc" rows="3" placeholder="تفاصيل الخامة، المقاسات، وسياسة الاستبدال..."></textarea></div>
+                <div class="field"><label><span>الوصف الكامل</span><span style="display:flex;gap:6px"><button type="button" class="btn btn-gold" style="padding:3px 10px;font-size:11.5px" onclick="genAiDesc()">وصف AI (1 Credit)</button><button type="button" class="btn btn-p" style="padding:3px 10px;font-size:11.5px" onclick="genAiAds()">استوديو إعلانات AI (1 Credit)</button></span></label><textarea id="npDesc" rows="3" placeholder="تفاصيل الخامة، المقاسات، وسياسة الاستبدال..."></textarea></div>
+                <div id="aiAdOutput" style="display:none;background:var(--p50);border:1px solid var(--p100);border-radius:10px;padding:12px;font-size:12.5px;white-space:pre-line;margin-bottom:10px"></div>
               </div>
 
               <div class="card">
@@ -386,7 +387,11 @@
       <!-- 6. SHIPPING (SEKKA + BOSTA/ARAMEX/MYLERZ/J&T) -->
       <div class="panel" id="p-shipping">
         <div class="card">
-          <div class="card-h"><h3>شحن كارتو — ربط مباشر مع مشروع سكة (Sekka) وشركات الشحن</h3><span class="badge gold">سكة الأرخص والأسرع</span></div>
+          <div class="card-h"><h3>مُقارِن الشحن الذكي (Smart Courier Router)</h3><span class="badge">توفير تلقائي</span></div>
+          <p style="font-size:13px;color:var(--m)">متوسط التوفير عند الشحن عبر <strong>سكة (35 ج.م)</strong> مقارنة ببوسطة (55 ج.م) وأرامكس (75 ج.م): <strong class="num" style="color:var(--p)">توفّر 20 – 40 ج.م على كل أوردر!</strong></p>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>شحن دكانك — ربط مباشر مع مشروع سكة (Sekka) وشركات الشحن</h3><span class="badge gold">سكة الأرخص والأسرع</span></div>
           <div class="g2" id="shippingGrid"></div>
         </div>
       </div>
@@ -429,6 +434,17 @@
             <button class="btn btn-o" style="width:100%" onclick="withdrawSales()">إرسال طلب سحب موثّق</button>
           </div>
         </div>
+        <div class="card" style="border-color:var(--p)">
+          <div class="card-h"><h3>شحن كريديتس الذكاء الاصطناعي (1 Credit = 2 ج.م)</h3><span class="badge">رصيدك الحالي: <strong id="aiCredVal" class="num">0</strong> Credit</span></div>
+          <p style="color:var(--m);font-size:13px;margin-bottom:12px">كل مهمة ذكاء اصطناعي (وصف منتج، 3 إعلانات ممولة، SEO) تستهلك <strong>1 Credit (2 ج.م)</strong> — اشحن من محفظتك فوراً:</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <input id="buyCredQty" type="number" value="25" min="1" style="width:110px;padding:8px 10px;border-radius:9px;border:1px solid var(--bd2);background:var(--bg);color:var(--t);font-family:inherit" />
+            <button class="btn btn-p" onclick="buyCustomCredits()">شراء بالمحفظة (2 ج.م/كريديت)</button>
+            <button class="btn btn-o" onclick="buyPackCredits(50,100)">باقة 50 كريديت (100 ج.م)</button>
+            <button class="btn btn-gold" onclick="buyPackCredits(150,250)">باقة التوفير 150 كريديت (250 ج.م)</button>
+          </div>
+        </div>
+
         <div class="card" style="border-color:var(--gold)">
           <div class="card-h"><h3>حالة الاشتراك والباقة</h3><span class="badge gold" id="planDetailBadge"></span></div>
           <p style="color:var(--m);font-size:13.5px" id="planNotice"></p>
@@ -457,16 +473,25 @@
         </div>
       </div>
 
-      <!-- 11. ANALYTICS -->
+      <!-- 11. ANALYTICS + TRUE NET PROFIT & ROAS + MONTHLY PDF -->
       <div class="panel" id="p-analytics">
         <div class="card">
-          <div class="card-h"><h3>التحليلات والتقارير (Analytics)</h3></div>
+          <div class="card-h"><h3>حاسبة صافي الربح الحقيقي (True Net Profit &amp; ROAS)</h3><button class="btn btn-p" onclick="printMonthlyReport()">طباعة التقرير المالي PDF</button></div>
           <div class="kpis" id="anKpis"></div>
+          <div class="g2" style="align-items:end">
+            <div class="field"><label>مصروف الإعلانات الشهري (فيسبوك / تيك توك — ج.م)</label><input id="adSpendIn" type="number" placeholder="مثال: 5000" /></div>
+            <div class="field"><button class="btn btn-p" onclick="saveAdSpend()">حفظ وحساب صافي الربح الحقيقي</button></div>
+          </div>
+          <div id="netProfitBox" style="background:var(--p50);border:1px solid var(--p100);border-radius:12px;padding:14px;font-size:13.5px;margin-top:8px"></div>
         </div>
       </div>
 
-      <!-- 12. APP CENTER & PIXELS & FOX POS -->
+      <!-- 12. APP CENTER, ADD-ON STORE & FOX POS -->
       <div class="panel" id="p-apps">
+        <div class="card">
+          <div class="card-h"><h3>متجر الإضافات المدفوعة (Add-on Store)</h3><span class="badge gold">تفعيل فوري من المحفظة</span></div>
+          <div class="g2" id="addonGrid"></div>
+        </div>
         <div class="g2">
           <div class="card">
             <div class="card-h"><h3>ربط كاشير FOX Systems الأوفلاين</h3><span class="badge">حصري</span></div>
@@ -490,6 +515,8 @@
           <div class="g2">
             <div class="field"><label>رقم واتساب خدمة العملاء</label><input id="gWa" /></div>
             <div class="field"><label>نسبة الضريبة الافتراضية (%)</label><input id="gTax" type="number" value="0" /></div>
+            <div class="field"><label>عربون الشحن الذكي (للأوردرات فوق مبلغ محدد — ج.م)</label><input id="depMin" type="number" value="1500" /></div>
+            <div class="field"><label>قيمة العربون المطلوب (ج.م — اكتب 0 للإيقاف)</label><input id="depAmt" type="number" value="0" /></div>
           </div>
           <button class="btn btn-p" onclick="saveGeneral()">حفظ الإعدادات</button>
         </div>
@@ -590,17 +617,42 @@
 
       // Orders
       const ordList = STORE.orders.filter(o => orderFilter === 'all' || o.status === orderFilter);
-      document.getElementById('ordersBody').innerHTML = ordList.map((o, i) => `
-        <tr>
+      document.getElementById('ordersBody').innerHTML = ordList.map((o, i) => {
+        const risk = KARTO.getPhoneRisk(STATE, o.phone);
+        const riskHtml = risk ? `<br/><span class="badge" style="background:var(--err50);color:var(--err)">رادار المرتجعات: ${risk.count} مرتجع سابق!</span>` : '';
+        return `<tr>
           <td class="num"><strong>${o.id}</strong></td>
-          <td>${o.customer}<br/><small style="color:var(--m)">${o.phone}</small></td>
+          <td>${o.customer}<br/><small style="color:var(--m)">${o.phone}</small>${riskHtml}</td>
           <td class="num"><strong>${o.total} ج.م</strong></td>
           <td class="num" style="color:var(--gold)">${o.platformFee} ج.م</td>
           <td>${o.shippingPartner==='sekka'?'سكة (Sekka)':o.shippingPartner}<br/><small class="num" style="color:var(--p)">${o.awb}</small></td>
           <td><span class="badge">${o.status}</span></td>
           <td><select onchange="setOrderStatus('${o.id}',this.value)" style="padding:5px 8px;border-radius:8px;border:1px solid var(--bd2);background:var(--s);color:var(--t);font-family:inherit;font-size:12px">${['جديد','مؤكد','قيد الشحن','تم التسليم','مرتجع'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select> <button class="btn btn-o" style="padding:4px 9px;font-size:11.5px" onclick="printOrderInvoice('${o.id}')">طباعة</button></td>
-        </tr>
-      `).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--m);padding:26px">لا توجد طلبات حتى الآن.</td></tr>';
+        </tr>`;
+      }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--m);padding:26px">لا توجد طلبات حتى الآن.</td></tr>';
+
+      // AI Credits, Net Profit & Add-ons
+      document.getElementById('aiCredVal').textContent = STORE.aiCredits || 0;
+      document.getElementById('adSpendIn').value = STORE.adSpend || 0;
+      const cogs = STORE.orders.reduce((a, o) => a + (o.items||[]).reduce((s, it) => { const pr = STORE.products.find(x=>x.id===it.id); return s + ((pr&&pr.cost)||0)*(it.qty||1); }, 0), 0);
+      const fees = STORE.orders.reduce((a, o) => a + (o.platformFee||0) + (o.status==='مرتجع'?(o.shippingFee||35):0), 0);
+      const netProfit = Math.round(gmv - cogs - fees - (STORE.adSpend || 0));
+      const roas = STORE.adSpend > 0 ? (gmv / STORE.adSpend).toFixed(2) : '—';
+      document.getElementById('netProfitBox').innerHTML = `إجمالي المبيعات: <strong class="num">${gmv} ج.م</strong> | تكلفة البضاعة: <strong class="num">${cogs} ج.م</strong> | الإعلانات: <strong class="num">${STORE.adSpend||0} ج.م</strong> | العمولات والمرتجعات: <strong class="num">${fees} ج.م</strong><br/><strong style="font-size:16px;color:var(--p)">صافي الربح الحقيقي: <span class="num">${netProfit} ج.م</span> • ROAS: <span class="num">${roas}x</span></strong>`;
+
+      document.getElementById('addonGrid').innerHTML = KARTO.ADDONS.map(a => {
+        const owned = (STORE.addons || []).includes(a.id);
+        return `<div style="border:1px solid ${owned?'var(--p)':'var(--bd)'};border-radius:14px;padding:14px;background:var(--bg);display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><strong>${a.name}</strong><span class="badge ${owned?'':'gold'}">${owned?'مفعّلة':a.price+' ج.م/'+a.period}</span></div>
+          <p style="font-size:12.5px;color:var(--m)">${a.desc}</p>
+          <button class="btn ${owned?'btn-o':'btn-p'}" style="margin-top:auto" onclick="activateAddon('${a.id}')">${owned?'مفعّلة في متجرك':'تفعيل من المحفظة'}</button>
+        </div>`;
+      }).join('');
+
+      if (STORE.codDepositRule) {
+        document.getElementById('depMin').value = STORE.codDepositRule.minTotal || 1500;
+        document.getElementById('depAmt').value = STORE.codDepositRule.enabled ? (STORE.codDepositRule.depositAmount || 50) : 0;
+      }
 
       // Products table
       document.getElementById('prodCount').textContent = STORE.products.length;
@@ -613,7 +665,7 @@
           <td class="num">${p.cost ? `${p.cost} / +${profit}` : '—'}</td>
           <td><span class="badge ${p.status==='draft'?'gray':''}">${p.status==='draft'?'مسودة':'نشط'}</span></td>
           <td class="num">${p.stock}</td>
-          <td style="display:flex;gap:6px"><button class="btn btn-o" style="padding:5px 10px;font-size:12px" onclick="editProd(${i})">تعديل</button><button class="btn btn-err" style="padding:5px 10px;font-size:12px" onclick="delProd(${i})">حذف</button></td>
+          <td style="display:flex;gap:6px"><button class="btn btn-o" style="padding:5px 10px;font-size:12px" onclick="copyFunnelLink('${p.id}')">رابط Funnel</button><button class="btn btn-o" style="padding:5px 10px;font-size:12px" onclick="editProd(${i})">تعديل</button><button class="btn btn-err" style="padding:5px 10px;font-size:12px" onclick="delProd(${i})">حذف</button></td>
         </tr>`;
       }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--m);padding:28px">لا توجد منتجات بعد — اضغط «+ إضافة منتج جديد».</td></tr>';
 
@@ -697,7 +749,42 @@
     }
 
     function filterOrders(f, btn) { orderFilter = f; document.querySelectorAll('.ptab').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderAll(); }
-    function setOrderStatus(id, val) { const o = STORE.orders.find(x=>x.id===id); if(o){ o.status=val; KARTO.saveState(STATE); renderAll(); } }
+    function setOrderStatus(id, val) {
+      const o = STORE.orders.find(x=>x.id===id);
+      if (o) {
+        o.status = val;
+        KARTO.saveState(STATE);
+        if (val === 'مرتجع') KARTO.flagReturnedPhone(o.phone, STORE.name);
+        refreshAll();
+      }
+    }
+    function copyFunnelLink(pid) {
+      const url = `https://seka74.github.io/karto-commerce/store.html?store=${STORE.slug}&funnel=${pid}`;
+      navigator.clipboard.writeText(url).catch(()=>{});
+      alert('تم نسخ رابط صفحة الهبوط للمنتج الواحد (1-Product Funnel):\n' + url);
+    }
+    function buyCustomCredits() {
+      const q = Number(document.getElementById('buyCredQty').value);
+      const r = KARTO.buyCredits(STORE.slug, q);
+      if (!r.ok) return alert(r.error);
+      refreshAll(); alert(`تم شحن ${q} AI Credit بنجاح (الرصيد الآن ${r.aiCredits} كريديت).`);
+    }
+    function buyPackCredits(qty, price) {
+      const r = KARTO.buyCredits(STORE.slug, qty, price);
+      if (!r.ok) return alert(r.error);
+      refreshAll(); alert(`تم شراء باقة ${qty} AI Credit بنجاح!`);
+    }
+    function activateAddon(id) {
+      const r = KARTO.buyAddon(STORE.slug, id);
+      if (!r.ok) return alert(r.error);
+      refreshAll(); alert(r.alreadyOwned ? 'الإضافة مفعّلة بالفعل.' : 'تم تفعيل الإضافة بنجاح!');
+    }
+    function saveAdSpend() { STORE.adSpend = Number(document.getElementById('adSpendIn').value) || 0; KARTO.saveState(STATE); renderAll(); }
+    function printMonthlyReport() {
+      const w = window.open('', '_blank', 'width=760,height=820');
+      w.document.write(`<html lang="ar" dir="rtl"><head><title>التقرير المالي — ${STORE.name}</title><style>body{font-family:Arial,sans-serif;padding:28px;line-height:1.9}</style></head><body><h2>التقرير المالي الشهري — ${STORE.name}</h2><p>${document.getElementById('netProfitBox').innerHTML}</p><p>عدد المنتجات: ${STORE.products.length} | عدد الطلبات: ${STORE.orders.length} | رصيد المحفظة: ${STORE.walletBalance} ج.م</p><script>window.print();<\/script></body></html>`);
+      w.document.close();
+    }
     function exportOrdersCsv() {
       const rows = [['OrderID','Customer','Phone','Total','Status','AWB'], ...STORE.orders.map(o=>[o.id,o.customer,o.phone,o.total,o.status,o.awb])];
       const a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,\uFEFF' + encodeURIComponent(rows.map(r=>r.join(',')).join('\n')); a.download = 'karto-orders.csv'; a.click();
@@ -748,7 +835,23 @@
       KARTO.saveState(STATE); closeProdEditor(); renderAll();
     }
     function delProd(i) { STORE.products.splice(i,1); KARTO.saveState(STATE); renderAll(); }
-    function genAiDesc() { const n=document.getElementById('npName').value.trim()||'المنتج'; document.getElementById('npDesc').value=`${n} بخامة عالية الجودة وتقفيل ممتاز — توصيل سريع خلال 24 ساعة عبر شبكة سكة مع إمكانية المعاينة قبل الاستلام.`; }
+    function genAiDesc() {
+      const r = KARTO.consumeCredit(STORE.slug, 'توليد وصف منتج');
+      if (!r.ok) return alert(r.error);
+      const n = document.getElementById('npName').value.trim() || 'المنتج';
+      document.getElementById('npDesc').value = `${n} بخامة عالية الجودة وتقفيل ممتاز — توصيل سريع خلال 24 ساعة عبر شبكة سكة مع إمكانية المعاينة قبل الاستلام وضمان استبدال 14 يوم.`;
+      refreshAll();
+    }
+    function genAiAds() {
+      const r = KARTO.consumeCredit(STORE.slug, 'استوديو إعلانات AI');
+      if (!r.ok) return alert(r.error);
+      const n = document.getElementById('npName').value.trim() || 'منتجنا الجديد';
+      const pr = document.getElementById('npPrice').value || 'بسعر مفاجأة';
+      const out = document.getElementById('aiAdOutput');
+      out.style.display = 'block';
+      out.textContent = `إعلان 1 (مباشر):\nلو بتدور على ${n} بخامة تعيش معاك وسعر منطقي (${pr} ج.م) — اطلب دلوقتي والشحن لحد باب البيت في 24 ساعة!\n\nإعلان 2 (عرض الكميات):\nاشتري قطعتين من ${n} ووفّر 10% فوراً، أو 3 قطع بخصم 20% + الدفع عند الاستلام!\n\nإعلان 3 (ثقة ومعاينة):\nالمعاينة قبل الاستلام حقك! اطلب ${n} الآن بضغطة زر.\n#تسوق_أونلاين #عروض_مصر #شحن_سريع #Dukkanak`;
+      refreshAll();
+    }
 
     async function initiatePaymobTopup() {
       const amt = Number(document.getElementById('topAmt').value);
@@ -785,7 +888,12 @@
     function delCoupon(i) { STORE.coupons.splice(i,1); KARTO.saveState(STATE); renderAll(); }
     function setShip(id) { STORE.shippingProvider=id; KARTO.saveState(STATE); renderAll(); }
     function saveIntegrations() { STORE.foxPosSyncKey=document.getElementById('foxKey').value.trim(); STORE.pixels={meta:document.getElementById('pxMeta').value.trim(),tiktok:document.getElementById('pxTik').value.trim(),ga4:document.getElementById('pxGa').value.trim()}; KARTO.saveState(STATE); alert('تم حفظ التكاملات.'); }
-    function saveGeneral() { STORE.whatsappPhone=document.getElementById('gWa').value.trim(); KARTO.saveState(STATE); alert('تم حفظ الإعدادات.'); }
+    function saveGeneral() {
+      STORE.whatsappPhone = document.getElementById('gWa').value.trim();
+      const depAmt = Number(document.getElementById('depAmt').value) || 0;
+      STORE.codDepositRule = { enabled: depAmt > 0, minTotal: Number(document.getElementById('depMin').value) || 1500, depositAmount: depAmt, remoteGovs: ['الصعيد والبحر الأحمر'] };
+      KARTO.saveState(STATE); alert('تم حفظ الإعدادات وقاعدة عربون الشحن الذكي.');
+    }
     function addStaff() { const n=document.getElementById('stName').value.trim(), em=document.getElementById('stEmail').value.trim(), sel=document.getElementById('stRole'); if(!n||!em)return; STORE.staff.push({name:n,email:em,role:sel.value,roleLabel:sel.options[sel.selectedIndex].text}); KARTO.saveState(STATE); renderAll(); }
     function delStaff(i) { STORE.staff.splice(i,1); KARTO.saveState(STATE); renderAll(); }
     function saveDevTools() { STORE.webhookUrl=document.getElementById('devHook').value.trim(); KARTO.saveState(STATE); alert('تم حفظ إعدادات المطورين.'); }
