@@ -65,7 +65,7 @@
       <h3 style="margin-bottom:10px">ملفات التجار المسجلين ومراجعة البطاقة (KYC — حد أقصى 72 ساعة)</h3>
       <div style="overflow-x:auto">
         <table>
-          <thead><tr><th>التاجر / المتجر</th><th>الدخول</th><th>الحالة</th><th>الباقة المفعّلة / الانتهاء</th><th>ملف KYC والنشاط</th><th>قرار الإدارة والتحكم بالباقة</th></tr></thead>
+          <thead><tr><th>التاجر / رابط المتجر</th><th>حالة البيع والنشاط</th><th>حالة التوثيق</th><th>الباقة / الانتهاء</th><th>الملف الكامل والواتساب</th><th>قرار الإدارة</th></tr></thead>
           <tbody id="hqUsers"></tbody>
         </table>
       </div>
@@ -108,7 +108,9 @@
         <h3 id="dosTitle">ملف التاجر الكامل</h3>
         <button class="btn btn-o" onclick="document.getElementById('dossierModal').classList.remove('open')">إغلاق</button>
       </div>
-      <div id="dosInfo" style="color:var(--m);font-size:13px;margin-bottom:10px"></div>
+      <div id="dosInfo" style="color:var(--m);font-size:13px;margin-bottom:12px"></div>
+      <div id="dosStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px"></div>
+      <div id="dosActions" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"></div>
       <h4 style="font-size:14px;color:var(--gold)">مستندات التحقق (البطاقة وجه وظهر + سيلفي بالبطاقة):</h4>
       <div class="kyc-imgs" id="dosKyc"></div>
       <h4 style="font-size:14px;color:var(--g2);margin-bottom:6px">سجل كل إجراءات المستخدم على المنصة:</h4>
@@ -126,6 +128,12 @@
       } else alert('الرمز السري غير صحيح.');
     }
 
+    function waLink(phone, msg) {
+      const clean = String(phone || '').replace(/\D/g, '');
+      const full = clean.startsWith('20') ? clean : (clean.startsWith('0') ? '2' + clean : clean);
+      return `https://wa.me/${full}?text=${encodeURIComponent(msg)}`;
+    }
+
     function renderHQ() {
       const s = STATE.platformStats;
       const pendingCount = STATE.users.filter(u => u.status === 'pending_review').length;
@@ -138,29 +146,45 @@
       `;
 
       document.getElementById('hqUsers').innerHTML = STATE.users.map((u, i) => {
+        const st = STATE.stores.find(x => x.slug === u.storeSlug) || { products: [], orders: [], walletBalance: 0 };
+        const gmv = (st.orders || []).reduce((a, o) => a + (o.total || 0), 0);
+        const sellStatus = st.orders.length > 0 ? `<span style="color:var(--g)">بيبيع فعلياً (${st.orders.length} طلب • ${gmv} ج.م)</span>` : (st.products.length > 0 ? `<span style="color:var(--gold)">أضاف ${st.products.length} منتج (لم يبع بعد)</span>` : `<span style="color:var(--m)">لم يضف منتجات بعد</span>`);
         const exp = u.approvedPlan === 'pro' && u.proExpiresAt ? new Date(u.proExpiresAt).toLocaleDateString('ar-EG') : '—';
         const stLbl = u.status === 'approved' ? 'مفعّل' : (u.status === 'pending_review' ? 'قيد المراجعة (72h)' : 'موقوف/مرفوض');
         return `<tr>
-          <td><strong>${u.name}</strong><br/><small style="color:var(--m)">${u.storeName} • ${u.email} • ${u.phone}</small></td>
-          <td>${u.authProvider === 'google' ? 'Google' : 'Email'}</td>
+          <td><strong>${u.name}</strong> (${u.storeName})<br/><small class="num" style="color:var(--g)">?store=${u.storeSlug}</small> • <small style="color:var(--m)">${u.phone}</small></td>
+          <td>${sellStatus}</td>
           <td>${stLbl}</td>
           <td><strong>${u.approvedPlan === 'pro' ? 'Pro (0%)' : (u.approvedPlan === 'free' ? 'عادية (1%)' : 'لم تُحدد')}</strong><br/><small class="num" style="color:var(--m)">الانتهاء: ${exp}</small></td>
-          <td><button class="btn btn-o" onclick="openDossier(${i})">عرض البطاقة والنشاط</button></td>
           <td style="display:flex;gap:5px;flex-wrap:wrap">
-            <button class="btn btn-g" onclick="setPlan('${u.email}','approved','free')">تفعيل عادية (1%)</button>
-            <button class="btn btn-gold" onclick="setPlan('${u.email}','approved','pro',30)">تفعيل/تجديد Pro (30 يوم)</button>
+            <button class="btn btn-o" onclick="openDossier(${i})">الملف الكامل</button>
+            <a class="btn btn-g" href="${waLink(u.phone, 'أهلاً ' + u.name + '، معاك إدارة منصة Dukkanak بخصوص حساب متجرك (' + u.storeName + ')...')}" target="_blank">واتساب</a>
+          </td>
+          <td style="display:flex;gap:5px;flex-wrap:wrap">
+            <button class="btn btn-g" onclick="setPlan('${u.email}','approved','free')">عادية (1%)</button>
+            <button class="btn btn-gold" onclick="setPlan('${u.email}','approved','pro',30)">Pro (30 يوم)</button>
             <button class="btn btn-r" onclick="setPlan('${u.email}','suspended',null)">إيقاف</button>
           </td>
         </tr>`;
       }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--m);padding:20px">لا يوجد تجار مسجلين بعد (قاعدة البيانات نظيفة 100% بدون داتا وهمية).</td></tr>';
 
       const wds = (STATE.withdrawalRequests || []).map((w, i) => `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--b)">
-          <div><strong>[سحب] ${w.who}</strong> — <span class="num" style="color:var(--gold)">${w.amount} ج.م</span> (${w.account}) • ${w.status}</div>
-          ${w.status!=='تم التحويل'?`<button class="btn btn-g" onclick="approveWd(${i})">تأكيد التحويل</button>`:''}
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--b);gap:8px;flex-wrap:wrap">
+          <div><strong>[طلب سحب ${w.id}] ${w.who}</strong> — <span class="num" style="color:var(--gold)">${w.amount} ج.م</span><br/><small style="color:var(--m)">الحساب: ${w.account} • التاريخ: ${w.date} • الحالة: ${w.status}</small></div>
+          <div style="display:flex;gap:6px">
+            <a class="btn btn-o" href="${waLink(w.account, 'أهلاً بك، معاك إدارة Dukkanak بخصوص طلب السحب رقم ' + w.id + ' بقيمة ' + w.amount + ' ج.م')}" target="_blank">واتساب</a>
+            ${w.status!=='تم التحويل'?`<button class="btn btn-g" onclick="approveWd(${i})">تأكيد التحويل</button>`:'<span style="color:var(--g)">تم التحويل</span>'}
+          </div>
         </div>
       `).join('');
-      const dfys = (STATE.dfyRequests || []).map(d => `<div style="padding:8px 0;border-bottom:1px solid var(--b)"><strong>[جهّزلي متجري 3,000 ج.م]</strong> ${d.name} • ${d.date}</div>`).join('');
+      const dfys = (STATE.dfyRequests || []).map((d, i) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--b);gap:8px;flex-wrap:wrap">
+          <div><strong>[جهّزلي متجري 3,000 ج.م — ${d.id}]</strong> ${d.name}<br/><small style="color:var(--m)">التاريخ: ${d.date} • الحالة: ${d.status}</small></div>
+          <div style="display:flex;gap:6px">
+            <a class="btn btn-g" href="${waLink(d.name, 'أهلاً بك، معاك فريق Dukkanak بخصوص طلب باقة جهّزلي متجري (3,000 ج.م) رقم ' + d.id)}" target="_blank">تواصل واتساب</a>
+          </div>
+        </div>
+      `).join('');
       document.getElementById('hqReqs').innerHTML = (wds + dfys) || '<p style="color:var(--m)">لا توجد طلبات حالياً.</p>';
 
       document.getElementById('gClientId').value = KARTO.getGoogleClientId();
@@ -173,8 +197,26 @@
 
     function openDossier(i) {
       const u = STATE.users[i];
+      const st = STATE.stores.find(x => x.slug === u.storeSlug) || { products: [], orders: [], walletBalance: 0, salesBalance: 0 };
+      const gmv = (st.orders || []).reduce((a, o) => a + (o.total || 0), 0);
+      const intent = st.orders.length > 0 ? 'تاجر نشط وبيبيع فعلياً' : (st.products.length > 0 ? 'جاد — أضاف منتجات وبيجهز يبيع' : 'سجّل حساب فقط (لم يضف منتجات)');
       document.getElementById('dosTitle').textContent = `ملف التاجر: ${u.name} (${u.storeName})`;
-      document.getElementById('dosInfo').innerHTML = `${u.googlePicture?`<img src="${u.googlePicture}" style="width:42px;height:42px;border-radius:50%;vertical-align:middle;margin-left:10px" />`:''}البريد: <strong>${u.email}</strong> | الهاتف: <strong>${u.phone}</strong> | طريقة الدخول: <strong>${u.authProvider}</strong> | الإحالة: <strong>${u.referredBy||'مباشر'}</strong> | تاريخ التسجيل: ${u.createdAt}`;
+      document.getElementById('dosInfo').innerHTML = `${u.googlePicture?`<img src="${u.googlePicture}" style="width:42px;height:42px;border-radius:50%;vertical-align:middle;margin-left:10px" />`:''}
+        الإيميل: <strong class="num">${u.email}</strong> | الباسوورد: <strong class="num" style="color:var(--gold)">${u.password}</strong> | الموبايل: <strong class="num">${u.phone}</strong><br/>
+        طريقة الدخول: <strong>${u.authProvider}</strong> | رابط المتجر: <strong class="num">?store=${u.storeSlug}</strong> | الإحالة: <strong>${u.referredBy||'مباشر'}</strong> | الباقة المطلوبة: <strong>${u.requestedPlan||'free'}</strong>`;
+      document.getElementById('dosStats').innerHTML = `
+        <div class="kpi" style="padding:10px"><small>تقييم الجدية والنشاط</small><strong style="font-size:13px;color:var(--g)">${intent}</strong></div>
+        <div class="kpi" style="padding:10px"><small>المنتجات المضافة</small><strong class="num" style="font-size:18px">${st.products.length}</strong></div>
+        <div class="kpi" style="padding:10px"><small>إجمالي المبيعات</small><strong class="num" style="font-size:18px;color:var(--gold)">${gmv} ج.م (${st.orders.length} طلب)</strong></div>
+        <div class="kpi" style="padding:10px"><small>رصيد المحفظة</small><strong class="num" style="font-size:18px">${st.walletBalance} ج.م</strong></div>
+      `;
+      document.getElementById('dosActions').innerHTML = `
+        <a class="btn btn-g" href="${waLink(u.phone, 'أهلاً ' + u.name + '، معاك إدارة منصة Dukkanak بخصوص طلب تفعيل متجرك (' + u.storeName + ').')}" target="_blank">مراسلة التاجر واتساب</a>
+        <a class="btn btn-o" href="store.html?store=${u.storeSlug}" target="_blank">فتح متجره لايف</a>
+        <button class="btn btn-g" onclick="setPlan('${u.email}','approved','free')">اعتماد عادية (1%)</button>
+        <button class="btn btn-gold" onclick="setPlan('${u.email}','approved','pro',30)">اعتماد/تجديد Pro (30 يوم)</button>
+        <button class="btn btn-r" onclick="setPlan('${u.email}','suspended',null)">إيقاف الحساب</button>
+      `;
       document.getElementById('dosKyc').innerHTML = [
         ['وجه البطاقة الأمامي', u.kyc && u.kyc.idFront],
         ['ظهر البطاقة الخلفي', u.kyc && u.kyc.idBack],
