@@ -3,18 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تسجيل الدخول وتوثيق المتجر — كارتو (Karto)</title>
+  <title>تسجيل الدخول وتوثيق المتجر — دُكّانك (Dukkanak)</title>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
-    :root { --bg:#070A10; --s:#0F1420; --s2:#161E2E; --b:rgba(255,255,255,.1); --t:#F8FAFC; --m:#94A3B8; --g:#10B981; --g2:#34D399; --gold:#EAB308; }
-    * { box-sizing:border-box; margin:0; padding:0; }
+    :root { --bg:#F4FAF7; --s:#FFFFFF; --s2:#EBF5F0; --b:#D1E5DE; --t:#0F172A; --m:#475569; --g:#0D9488; --g2:#0F766E; --gold:#EA580C; --in-bg:#F8FCFA; --btn-t:#FFFFFF; }
+    body.dark { --bg:#060913; --s:#0E1526; --s2:#162038; --b:rgba(234,179,8,.16); --t:#F8FAFC; --m:#94A3B8; --g:#EAB308; --g2:#FDE047; --gold:#06B6D4; --in-bg:#070B14; --btn-t:#09090B; }
+    * { box-sizing:border-box; margin:0; padding:0; scrollbar-width:thin; scrollbar-color:var(--g) var(--bg); }
+    ::-webkit-scrollbar { width:9px; height:9px; }
+    ::-webkit-scrollbar-track { background:var(--bg); }
+    ::-webkit-scrollbar-thumb { background:linear-gradient(180deg,var(--g),var(--gold)); border-radius:999px; border:2px solid var(--bg); }
     html, body { max-width:100%; overflow-x:clip; font-family:'IBM Plex Sans Arabic',sans-serif; background:var(--bg); color:var(--t); min-height:100vh; line-height:1.65; }
     h1, h2, h3 { font-family:'Alexandria',sans-serif; }
     .split { display:grid; grid-template-columns:1fr 1.15fr; min-height:100vh; }
-    .aside { background:linear-gradient(155deg,#0C1322,#070A10); border-left:1px solid var(--b); padding:44px 36px; display:flex; flex-direction:column; justify-content:space-between; }
+    .aside { background:linear-gradient(155deg,#0B2B26,#061816); color:#F8FAFC; border-left:1px solid var(--b); padding:44px 36px; display:flex; flex-direction:column; justify-content:space-between; }
+    body.dark .aside { background:linear-gradient(155deg,#0C1428,#050811); }
     .brand { display:flex; align-items:center; gap:10px; font-family:'Alexandria',sans-serif; font-weight:900; font-size:22px; text-decoration:none; color:#fff; }
-    .mark { width:38px; height:38px; border-radius:10px; background:var(--g); color:#04120D; display:grid; place-items:center; font-weight:900; }
+    .mark { width:38px; height:38px; border-radius:10px; background:var(--g); color:var(--btn-t); display:grid; place-items:center; font-weight:900; }
     .info-list { display:flex; flex-direction:column; gap:14px; margin:28px 0; }
     .info-item { background:rgba(255,255,255,.03); border:1px solid var(--b); border-radius:14px; padding:14px 16px; display:flex; gap:12px; align-items:flex-start; }
     .info-ic { width:36px; height:36px; border-radius:10px; background:rgba(16,185,129,.14); color:var(--g2); display:grid; place-items:center; flex-shrink:0; }
@@ -23,25 +28,21 @@
     .box { width:100%; max-width:540px; background:var(--s); border:1px solid var(--b); border-radius:22px; padding:28px; }
     .tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; background:var(--bg); padding:5px; border-radius:12px; margin-bottom:20px; border:1px solid var(--b); }
     .tab { padding:10px; border-radius:9px; border:none; background:transparent; color:var(--m); font-family:inherit; font-weight:700; font-size:14px; cursor:pointer; }
-    .tab.active { background:var(--g); color:#04120D; font-weight:800; }
-
-    .g-btn { width:100%; padding:11px 16px; border-radius:11px; border:1px solid rgba(255,255,255,.18); background:#FFFFFF; color:#111827; font-family:inherit; font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; margin-bottom:14px; }
+    .tab.active { background:var(--g); color:var(--btn-t); font-weight:800; }
+    .g-btn { width:100%; padding:11px 16px; border-radius:11px; border:1px solid var(--b); background:#FFFFFF; color:#111827; font-family:inherit; font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; margin-bottom:14px; }
     .g-btn:hover { background:#F1F5F9; }
     .divider { display:flex; align-items:center; gap:10px; color:var(--m); font-size:12.5px; margin:14px 0; }
     .divider::before, .divider::after { content:''; flex:1; height:1px; background:var(--b); }
-
     .field { margin-bottom:12px; }
-    .field label { display:block; font-size:13px; font-weight:600; color:#CBD5E1; margin-bottom:5px; }
-    .field input, .field select { width:100%; padding:10px 13px; border-radius:10px; border:1px solid rgba(255,255,255,.15); background:var(--bg); color:#fff; font-family:inherit; font-size:14px; }
+    .field label { display:block; font-size:13px; font-weight:600; color:var(--t); margin-bottom:5px; }
+    .field input, .field select { width:100%; padding:10px 13px; border-radius:10px; border:1px solid var(--b); background:var(--in-bg); color:var(--t); font-family:inherit; font-size:14px; }
     .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-
     .kyc-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:10px 0 16px; }
-    .kyc-slot { background:var(--bg); border:1.5px dashed rgba(255,255,255,.22); border-radius:12px; padding:12px 8px; text-align:center; cursor:pointer; position:relative; overflow:hidden; min-height:112px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
+    .kyc-slot { background:var(--in-bg); border:1.5px dashed var(--b); border-radius:12px; padding:12px 8px; text-align:center; cursor:pointer; position:relative; overflow:hidden; min-height:112px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
     .kyc-slot.done { border-style:solid; border-color:var(--g); }
     .kyc-slot img { width:100%; height:72px; object-fit:cover; border-radius:7px; display:none; }
-    .kyc-slot span { font-size:11.5px; font-weight:700; color:#CBD5E1; }
-
-    .btn-primary { width:100%; padding:12px; border-radius:11px; border:none; background:var(--g); color:#04120D; font-family:inherit; font-weight:800; font-size:15px; cursor:pointer; }
+    .kyc-slot span { font-size:11.5px; font-weight:700; color:var(--m); }
+    .btn-primary { width:100%; padding:12px; border-radius:11px; border:none; background:var(--g); color:var(--btn-t); font-family:inherit; font-weight:800; font-size:15px; cursor:pointer; }
     .alert { padding:12px 14px; border-radius:12px; font-size:13px; font-weight:600; margin-bottom:14px; display:none; }
     .alert.err { background:rgba(239,68,68,.14); border:1px solid rgba(239,68,68,.4); color:#FECACA; }
     .alert.warn { background:rgba(234,179,8,.14); border:1px solid rgba(234,179,8,.45); color:#FEF08A; }
@@ -54,7 +55,7 @@
   <div class="split">
     <aside class="aside">
       <div>
-        <a class="brand" href="index.html"><span class="mark">K</span><span>كارتو <small style="color:var(--g2);font-size:13px">Karto</small></span></a>
+        <a class="brand" href="index.html"><span class="mark">د</span><span>دُكّانك <small style="color:var(--g2);font-size:13px">Dukkanak</small></span></a>
         <h2 style="font-size:28px;margin-top:28px;line-height:1.35">بوابة موثّقة وآمنة لكل تجار مصر والخليج</h2>
         <p style="color:var(--m);margin-top:10px;font-size:14.5px">نضمن جدية التجار وحماية المشترين عبر التحقق اليدوي من الهوية (eKYC) قبل تفعيل أي متجر على المنصة.</p>
         <div class="info-list">
@@ -72,7 +73,7 @@
           </div>
         </div>
       </div>
-      <div style="font-size:12.5px;color:var(--m)">منصة كارتو للتجارة الإلكترونية الذكية</div>
+      <div style="font-size:12.5px;color:#94A3B8">منصة دُكّانك (Dukkanak) للتجارة الإلكترونية الذكية</div>
     </aside>
 
     <main class="main">
