@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تتبع طلبك وشحنة سكة — Dukkanak</title>
+  <link rel="icon" type="image/png" href="assets/dukkanak-icon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg:#F9FAFB; --s:#FFFFFF; --s2:#EDFAF5; --b:#EAECF0; --b2:#D0D5DD; --t:#101828; --m:#475467; --g:#15B79E; --g2:#0E9384; --btn-t:#FFFFFF; }
+    body.dark { --bg:#0B1120; --s:#131C31; --s2:#1A2642; --b:#1E293B; --b2:#334155; --t:#F8FAFC; --m:#94A3B8; --g:#2DD4BF; --g2:#14B8A6; --btn-t:#042F2E; }
+    * { box-sizing:border-box; margin:0; padding:0; scrollbar-width:thin; scrollbar-color:var(--g) var(--bg); }
+    ::-webkit-scrollbar { width:9px; } ::-webkit-scrollbar-track { background:var(--bg); } ::-webkit-scrollbar-thumb { background:var(--g); border-radius:999px; }
+    body { font-family:'Tajawal','Plus Jakarta Sans',sans-serif; background:var(--bg); color:var(--t); min-height:100vh; line-height:1.7; }
+    .num { font-family:'Plus Jakarta Sans',sans-serif; direction:ltr; unicode-bidi:embed; }
+    .wrap { max-width:760px; margin:0 auto; padding:32px 16px 60px; }
+    .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:26px; }
+    .brand { display:flex; align-items:center; gap:10px; font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:20px; text-decoration:none; color:var(--t); }
+    .card { background:var(--s); border:1px solid var(--b); border-radius:18px; padding:24px; margin-bottom:18px; }
+    .search-row { display:flex; gap:10px; margin-top:14px; }
+    .search-row input { flex:1; padding:11px 14px; border-radius:11px; border:1px solid var(--b2); background:var(--bg); color:var(--t); font-family:inherit; font-size:14.5px; }
+    .btn { padding:11px 22px; border-radius:999px; border:none; background:var(--g); color:var(--btn-t); font-family:inherit; font-weight:700; font-size:14px; cursor:pointer; }
+    .steps { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:20px 0; }
+    .st { background:var(--bg); border:1px solid var(--b); border-radius:12px; padding:12px; text-align:center; font-size:12.5px; font-weight:700; color:var(--m); }
+    .st.on { background:var(--s2); border-color:var(--g); color:var(--g); }
+    @media (max-width:640px) { .steps { grid-template-columns:1fr 1fr; } .search-row { flex-direction:column; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="index.html"><img src="assets/dukkanak-icon.png" style="width:36px;height:36px;border-radius:9px;background:#fff;padding:2px;border:1px solid var(--b)" alt="Dukkanak"/><span>Dukkanak</span></a>
+      <a href="index.html" style="color:var(--m);text-decoration:none;font-weight:700;font-size:13.5px">العودة للرئيسية</a>
+    </div>
+    <div class="card">
+      <h1 style="font-size:24px;margin-bottom:6px">تتبع طلبك وشحنتك لحظياً</h1>
+      <p style="color:var(--m);font-size:14px">أدخل رقم الطلب (مثال: <span class="num">DKN-1001</span>) أو رقم بوليصة سكة (<span class="num">SKK-...</span>) لمتابعة حالة التوصيل.</p>
+      <div class="search-row">
+        <input id="q" placeholder="اكتب رقم الطلب أو رقم البوليصة..." />
+        <button class="btn" onclick="findOrder()">تتبع الآن</button>
+      </div>
+    </div>
+    <div class="card" id="resBox" style="display:none"></div>
+  </div>
+  <script src="karto-core.js"></script>
+  <script>
+    if (localStorage.getItem('dukkanak_dark') === '1') document.body.classList.add('dark');
+    async function findOrder() {
+      const code = document.getElementById('q').value.trim().toUpperCase();
+      const box = document.getElementById('resBox');
+      if (!code) return;
+      const st = await KARTO.pullFromCloud();
+      let found = null, storeName = '';
+      for (const s of (st.stores || [])) {
+        const o = (s.orders || []).find(x => (x.id||'').toUpperCase() === code || (x.awb||'').toUpperCase() === code);
+        if (o) { found = o; storeName = s.name; break; }
+      }
+      box.style.display = 'block';
+      if (!found) { box.innerHTML = '<p style="color:#DC2626;font-weight:700">لم يتم العثور على طلب بهذا الرقم — تأكد من الرقم وحاول مرة أخرى.</p>'; return; }
+      const stages = ['جديد', 'مؤكد', 'قيد الشحن', 'تم التسليم'];
+      const idx = Math.max(0, stages.findIndex(x => (found.status||'').includes(x)));
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <div><strong style="font-size:18px">متجر ${storeName}</strong><br/><small style="color:var(--m)">العميل: ${found.customer} • ${found.gov}</small></div>
+          <div style="text-align:left"><strong class="num" style="color:var(--g)">${found.id}</strong><br/><small class="num" style="color:var(--m)">AWB: ${found.awb} (${found.shippingPartner==='sekka'?'سكة':found.shippingPartner})</small></div>
+        </div>
+        <div class="steps">${stages.map((s,i)=>`<div class="st ${i<=idx?'on':''}">${i+1}. ${s}</div>`).join('')}</div>
+        <div style="font-size:13.5px;color:var(--m)">الإجمالي: <strong class="num" style="color:var(--t)">${found.total} ج.م</strong> • طريقة الدفع: <strong>${found.paymentMethod}</strong> • الحالة الحالية: <strong style="color:var(--g)">${found.status}</strong></div>
+      `;
+    }
+    const p = new URLSearchParams(location.search).get('code');
+    if (p) { document.getElementById('q').value = p; findOrder(); }
+  </script>
+</body>
+</html>
