@@ -105,11 +105,13 @@
       document.getElementById('refLink').textContent = `${base}?ref=${AFF.code}`;
       document.getElementById('wAcc').value = AFF.payoutAccount || '';
 
+      const isVip = (AFF.signups || 0) >= 25;
+      const pct = Math.min(100, Math.round(((AFF.signups || 0) / 25) * 100));
       document.getElementById('affKpis').innerHTML = `
         <div class="kpi"><small>الزوار من الرابط (Clicks)</small><strong class="num">${AFF.clicks}</strong></div>
-        <div class="kpi"><small>التجار المسجلين من طرفك</small><strong class="num" style="color:var(--g2)">${AFF.signups}</strong></div>
+        <div class="kpi"><small>التجار المسجلين (الرتبة: ${isVip ? 'VIP 25%' : 'شريك 20%'})</small><strong class="num" style="color:var(--g)">${AFF.signups} / 25</strong><div style="height:6px;background:var(--b);border-radius:99px;margin-top:6px;overflow:hidden"><div style="height:100%;width:${pct}%;background:var(--g)"></div></div></div>
         <div class="kpi"><small>إجمالي مبيعات تجارك (GMV)</small><strong class="num">${AFF.referredGmv.toLocaleString()} ج.م</strong></div>
-        <div class="kpi"><small>رصيدك القابل للسحب (20%)</small><strong class="num" style="color:var(--gold)">${AFF.earnedBalance} ج.م</strong></div>
+        <div class="kpi"><small>رصيدك القابل للسحب (${isVip ? '25%' : '20%'} تلقائي)</small><strong class="num" style="color:var(--gold)">${AFF.earnedBalance} ج.م</strong></div>
       `;
       document.getElementById('affHist').innerHTML = (AFF.history || []).map(h => `
         <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--b);font-size:13px">
