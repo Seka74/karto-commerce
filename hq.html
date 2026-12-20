@@ -76,11 +76,24 @@
       <h3 style="margin-bottom:10px">إعدادات Google OAuth وبوابة دفع Paymob وربط شحن سكة (Sekka)</h3>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
         <input id="gClientId" placeholder="Google OAuth Client ID" />
+        <input id="workerUrl" placeholder="Cloudflare Worker URL (Paymob + OTP)" />
         <input id="pmKey" placeholder="Paymob API Key" />
         <input id="pmInt" placeholder="Paymob Integration ID" />
+        <input id="pmIframe" placeholder="Paymob Iframe ID" />
         <input id="skKey" placeholder="Sekka API Key (sekka-eg.vercel.app)" />
       </div>
       <button class="btn btn-g" onclick="saveGateways()">حفظ المفاتيح</button>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN KYC IMAGE LIGHTBOX ZOOM -->
+  <div class="modal-bg" id="imgZoomModal" onclick="if(event.target===this)this.classList.remove('open')" style="z-index:120">
+    <div style="position:relative;max-width:94vw;max-height:92vh;text-align:center">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;background:#0F1420;padding:8px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.15)">
+        <strong id="zoomTitle" style="color:var(--gold)">صورة البطاقة</strong>
+        <button class="btn btn-r" onclick="document.getElementById('imgZoomModal').classList.remove('open')">إغلاق ✕</button>
+      </div>
+      <img id="zoomImg" style="max-width:92vw;max-height:82vh;border-radius:12px;border:2px solid var(--gold);object-fit:contain;background:#000" alt="KYC Zoom" />
     </div>
   </div>
 
@@ -147,8 +160,10 @@
       document.getElementById('hqReqs').innerHTML = (wds + dfys) || '<p style="color:var(--m)">لا توجد طلبات حالياً.</p>';
 
       document.getElementById('gClientId').value = KARTO.getGoogleClientId();
+      document.getElementById('workerUrl').value = (STATE.paymobConfig && STATE.paymobConfig.workerUrl) || '';
       document.getElementById('pmKey').value = (STATE.paymobConfig && STATE.paymobConfig.publicKey) || '';
       document.getElementById('pmInt').value = (STATE.paymobConfig && STATE.paymobConfig.integrationId) || '';
+      document.getElementById('pmIframe').value = (STATE.paymobConfig && STATE.paymobConfig.iframeId) || '';
       document.getElementById('skKey').value = (STATE.paymobConfig && STATE.paymobConfig.sekkaApiKey) || '';
     }
 
@@ -160,9 +175,15 @@
         ['وجه البطاقة الأمامي', u.kyc && u.kyc.idFront],
         ['ظهر البطاقة الخلفي', u.kyc && u.kyc.idBack],
         ['سيلفي بالبطاقة', u.kyc && u.kyc.selfieWithId]
-      ].map(([lbl, src]) => `<div><small style="display:block;color:var(--m);margin-bottom:4px">${lbl}</small>${src?`<a href="${src}" target="_blank"><img src="${src}" alt="${lbl}"/></a>`:'<p style="color:var(--m)">غير مرفوع</p>'}</div>`).join('');
+      ].map(([lbl, src]) => `<div><small style="display:block;color:var(--m);margin-bottom:4px">${lbl} (اضغط للتكبير)</small>${src?`<img src="${src}" alt="${lbl}" onclick="zoomKyc('${lbl}', this.src)" title="اضغط للتكبير الكامل"/>`:'<p style="color:var(--m)">غير مرفوع</p>'}</div>`).join('');
       document.getElementById('dosLog').innerHTML = (u.activityLog || []).map(l => `<div style="padding:5px 0;border-bottom:1px solid var(--b);font-size:12.5px"><span class="num" style="color:var(--m)">[${l.time}]</span> ${l.action}</div>`).join('');
       document.getElementById('dossierModal').classList.add('open');
+    }
+
+    function zoomKyc(title, src) {
+      document.getElementById('zoomTitle').textContent = title;
+      document.getElementById('zoomImg').src = src;
+      document.getElementById('imgZoomModal').classList.add('open');
     }
 
     function setPlan(email, status, plan, days = 30) {
@@ -171,7 +192,7 @@
     }
     function approveWd(i) { STATE.withdrawalRequests[i].status = 'تم التحويل'; KARTO.saveState(STATE); renderHQ(); }
     function saveGateways() {
-      STATE.paymobConfig = { mode: 'live', googleClientId: document.getElementById('gClientId').value.trim(), publicKey: document.getElementById('pmKey').value.trim(), integrationId: document.getElementById('pmInt').value.trim(), sekkaApiKey: document.getElementById('skKey').value.trim() };
+      STATE.paymobConfig = { mode: 'live', googleClientId: document.getElementById('gClientId').value.trim(), workerUrl: document.getElementById('workerUrl').value.trim(), publicKey: document.getElementById('pmKey').value.trim(), integrationId: document.getElementById('pmInt').value.trim(), iframeId: document.getElementById('pmIframe').value.trim(), sekkaApiKey: document.getElementById('skKey').value.trim() };
       KARTO.saveState(STATE); alert('تم حفظ المفاتيح بنجاح.');
     }
     function exportBackup() {
