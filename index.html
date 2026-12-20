@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>دكانك (Dukkanak) — افتح متجرك الإلكتروني الاحترافي مجاناً</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <title>Dukkanak — افتح متجرك الإلكتروني الاحترافي مجاناً</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
     /* WUILT-INSPIRED ULTRA-CLEAN LIGHT MODE */
     :root {
@@ -22,15 +22,15 @@
     ::-webkit-scrollbar { width:9px; height:9px; }
     ::-webkit-scrollbar-track { background:var(--bg); }
     ::-webkit-scrollbar-thumb { background:linear-gradient(180deg,var(--g),var(--g2)); border-radius:999px; border:2px solid var(--bg); }
-    html, body { max-width:100%; overflow-x:clip; font-family:'Cairo','Inter',sans-serif; background:var(--bg); color:var(--t); line-height:1.7; scroll-behavior:smooth; transition:background .25s, color .25s; }
-    h1, h2, h3 { font-family:'Cairo','Inter',sans-serif; line-height:1.45; }
+    html, body { max-width:100%; overflow-x:clip; font-family:'Tajawal','Plus Jakarta Sans',sans-serif; background:var(--bg); color:var(--t); line-height:1.75; -webkit-font-smoothing:antialiased; scroll-behavior:smooth; transition:background .25s, color .25s; }
+    h1, h2, h3 { font-family:'Tajawal','Plus Jakarta Sans',sans-serif; font-weight:700; line-height:1.48; letter-spacing:0; }
     a { color:inherit; text-decoration:none; }
-    .num { font-family:'Inter',sans-serif; direction:ltr; unicode-bidi:embed; }
+    .num, .en-brand { font-family:'Plus Jakarta Sans',sans-serif; direction:ltr; unicode-bidi:embed; letter-spacing:-0.02em; }
     .wrap { max-width:1200px; margin:0 auto; padding:0 18px; }
 
     .nav { position:sticky; top:0; z-index:50; background:color-mix(in srgb, var(--s) 90%, transparent); backdrop-filter:blur(14px); border-bottom:1px solid var(--b); }
     .nav-in { display:flex; align-items:center; justify-content:space-between; height:68px; gap:10px; }
-    .brand { display:flex; align-items:center; gap:10px; font-family:'Alexandria',sans-serif; font-weight:900; font-size:21px; }
+    .brand { display:flex; align-items:center; gap:10px; font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:21px; letter-spacing:-0.03em; }
     .mark { width:36px; height:36px; border-radius:10px; background:var(--g); color:var(--btn-t); display:grid; place-items:center; font-weight:900; }
     .nav-links { display:flex; gap:20px; font-size:14px; font-weight:600; color:var(--m); }
     .nav-links a:hover { color:var(--g); }
@@ -47,7 +47,7 @@
     .hero { padding:64px 0 54px; }
     .hero-grid { display:grid; grid-template-columns:1.15fr .85fr; gap:34px; align-items:center; }
     .eyebrow { display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:var(--s2); border:1px solid var(--b); color:var(--g); font-size:12.5px; font-weight:700; margin-bottom:14px; }
-    .hero h1 { font-size:clamp(28px,4vw,44px); font-weight:800; line-height:1.4; margin-bottom:16px; }
+    .hero h1 { font-size:clamp(28px,3.8vw,42px); font-weight:800; line-height:1.45; margin-bottom:16px; }
     .hero h1 span { color:var(--g); }
     .hero p { font-size:15.5px; color:var(--m); margin-bottom:22px; max-width:580px; }
     .hero-btns { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:24px; }
@@ -109,7 +109,7 @@
 
   <nav class="nav">
     <div class="wrap nav-in">
-      <a class="brand" href="index.html"><span class="mark">د</span><span>دكانك <small style="font-size:12px;color:var(--g);font-weight:700">Dukkanak</small></span></a>
+      <a class="brand" href="index.html"><span class="mark">D</span><span class="en-brand">Dukkanak</span></a>
       <div class="nav-links">
         <a href="#themes">الثيمات (13)</a>
         <a href="#how">إزاي بيشتغل</a>
@@ -133,8 +133,8 @@
   <header class="hero">
     <div class="wrap hero-grid">
       <div>
-        <div class="eyebrow"><span id="icTop"></span><span>منصة دكانك — التجارة الإلكترونية الذكية لمصر والخليج</span></div>
-        <h1>افتح <span>دكانك</span> الاحترافي مجاناً… وادفع <span>1%</span> بس لما تبيع!</h1>
+        <div class="eyebrow"><span id="icTop"></span><span>منصة <span class="en-brand">Dukkanak</span> — التجارة الإلكترونية الذكية لمصر والخليج</span></div>
+        <h1>افتح متجرك على <span class="en-brand">Dukkanak</span> مجاناً… وادفع <span>1%</span> بس لما تبيع!</h1>
         <p>كل إمكانيات منصات التجارة العالمية (منتجات بمقاسات وألوان، كوبونات، موظفين بصلاحيات، بوابة Paymob، وشحن <strong>سكة</strong> الأرخص والأسرع) مع <strong>13 ثيم مختلف كلياً</strong> وتوثيق رسمي للتجار.</p>
         <div class="hero-btns">
           <a class="btn btn-primary" style="padding:12px 24px;font-size:14.5px" href="auth.html?mode=register">أنشئ متجرك الآن مجاناً</a>
@@ -186,7 +186,7 @@
   <!-- HOW IT WORKS -->
   <section id="how">
     <div class="wrap">
-      <div class="sec-head"><h2>إزاي تبدأ تبيع على دكانك في 3 خطوات؟</h2></div>
+      <div class="sec-head"><h2>إزاي تبدأ تبيع على <span class="en-brand">Dukkanak</span> في 3 خطوات؟</h2></div>
       <div class="steps-grid">
         <div class="step-card"><div class="step-n num">1</div><h3 style="font-size:16px;margin-bottom:6px">سجّل بجوجل ووثّق حسابك</h3><p style="color:var(--m);font-size:13.5px">سجّل بحساب جوجل وأكّد رقم الواتساب وارفع صور البطاقة — تتم المراجعة خلال 72 ساعة بحد أقصى.</p></div>
         <div class="step-card"><div class="step-n num">2</div><h3 style="font-size:16px;margin-bottom:6px">اختار ثيمك وارفع منتجاتك</h3><p style="color:var(--m);font-size:13.5px">اختار من 13 ثيم مختلف، ارفع صور منتجاتك ومقاساتها وألوانها وفعل شحن سكة بضغطة زر.</p></div>
@@ -255,7 +255,7 @@
 
   <footer>
     <div class="wrap">
-      <p style="font-size:15px;color:#FFFFFF;font-weight:800;margin-bottom:6px">دكانك (Dukkanak) — منصة التجارة الإلكترونية الذكية</p>
+      <p style="font-size:15px;color:#FFFFFF;font-weight:800;margin-bottom:6px"><span class="en-brand">Dukkanak</span> — منصة التجارة الإلكترونية الذكية</p>
       <p>مدعومة بشبكة شحن <strong>سكة (Sekka)</strong> وبوابة دفع <strong>Paymob</strong></p>
       <p style="margin-top:12px;display:flex;justify-content:center;gap:16px;flex-wrap:wrap">
         <a href="auth.html">تسجيل الدخول</a>
