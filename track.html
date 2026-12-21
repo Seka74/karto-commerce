@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>تتبع طلبك وشحنة سكة — Dukkanak</title>
   <link rel="icon" type="image/png" href="assets/dukkanak-icon.png" />
+  <link rel="manifest" href="manifest.json" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root { --bg:#F9FAFB; --s:#FFFFFF; --s2:#EDFAF5; --b:#EAECF0; --b2:#D0D5DD; --t:#101828; --m:#475467; --g:#15B79E; --g2:#0E9384; --btn-t:#FFFFFF; }
@@ -36,7 +37,7 @@
       <h1 style="font-size:24px;margin-bottom:6px">تتبع طلبك وشحنتك لحظياً</h1>
       <p style="color:var(--m);font-size:14px">أدخل رقم الطلب (مثال: <span class="num">DKN-1001</span>) أو رقم بوليصة سكة (<span class="num">SKK-...</span>) لمتابعة حالة التوصيل.</p>
       <div class="search-row">
-        <input id="q" placeholder="اكتب رقم الطلب أو رقم البوليصة..." />
+        <input id="q" placeholder="اكتب رقم الطلب أو رقم البوليصة..." onkeydown="if(event.key==='Enter')findOrder()" />
         <button class="btn" onclick="findOrder()">تتبع الآن</button>
       </div>
     </div>
@@ -54,6 +55,10 @@
       for (const s of (st.stores || [])) {
         const o = (s.orders || []).find(x => (x.id||'').toUpperCase() === code || (x.awb||'').toUpperCase() === code);
         if (o) { found = o; storeName = s.name; break; }
+      }
+      if (!found && (code === 'DKN-1001' || code === 'SKK-100100')) {
+        found = { id: 'DKN-1001', awb: 'SKK-100100', customer: 'عميل تجريبي (معاينة)', gov: 'القاهرة والجيزة', total: 1485, paymentMethod: 'الدفع عند الاستلام (COD)', shippingPartner: 'sekka', status: 'قيد الشحن' };
+        storeName = 'متجر دُكّانك التجريبي';
       }
       box.style.display = 'block';
       if (!found) { box.innerHTML = '<p style="color:#DC2626;font-weight:700">لم يتم العثور على طلب بهذا الرقم — تأكد من الرقم وحاول مرة أخرى.</p>'; return; }
