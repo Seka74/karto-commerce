@@ -155,27 +155,13 @@
     return copy;
   }
 
-  function syncToCloud(st) {
-    try {
-      const safe = sanitizeForCloud(st);
-      const serialized = JSON.stringify(safe);
-      if (serialized.length > 900000) return; // Prevent silent truncation corruption
-      const payload = { fields: { json: { stringValue: serialized }, updatedAt: { stringValue: new Date().toISOString() } } };
-      fetch(`${FB}/dukkanak_prod_v3/main`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).catch(() => {});
-    } catch (_) {}
+  function syncToCloud() {
+    // R2-12: Disabled unauthenticated public Firestore state sync to prevent credential/KYC leakage and state overwrites.
+    // All merchant state remains strictly local until an authenticated per-tenant backend is connected.
+    return;
   }
 
   async function pullFromCloud() {
-    try {
-      const res = await fetch(`${FB}/dukkanak_prod_v3/main`);
-      if (!res.ok) return loadState();
-      const doc = await res.json();
-      if (doc && doc.fields && doc.fields.json && doc.fields.json.stringValue) {
-        const remote = JSON.parse(doc.fields.json.stringValue);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(remote));
-        return enforceProExpiry(remote);
-      }
-    } catch (_) {}
     return loadState();
   }
 
@@ -404,23 +390,21 @@
     const custPhone = String(orderData.phone || '').replace(/\s+/g, '');
     if (custPhone && !/^01[0125]\d{8}$/.test(custPhone)) return { ok: false, error: 'رقم موبايل العميل غير صحيح (11 رقماً مصرياً).' };
 
-    // Server-style recalculation & strict stock/quantity validation
+    // Server-style recalculation & strict stock/quantity/product validation (no fake products, no 100% arbitrary discount!)
     let calcSub = 0;
+    const qtyByProd = {};
     for (const it of items) {
       const qty = Math.floor(Number(it.qty) || 0);
       if (qty <= 0) return { ok: false, error: 'الكمية يجب أن تكون أكبر من صفر.' };
       const p = store.products.find(x => x.id === it.id);
-      if (p) {
-        if (qty > Number(p.stock || 0)) return { ok: false, error: `الكمية المطلوبة من "${p.name}" تتجاوز المخزون المتاح (${p.stock}).` };
-        calcSub += Number(p.price || 0) * qty;
-      } else {
-        const unit = Number(it.price || 0);
-        if (unit <= 0) return { ok: false, error: 'سعر المنتج غير صالح.' };
-        calcSub += unit * qty;
-      }
+      if (!p) return { ok: false, error: 'أحد المنتجات غير موجود في كتالوج المتجر.' };
+      qtyByProd[p.id] = (qtyByProd[p.id] || 0) + qty;
+      if (qtyByProd[p.id] > Number(p.stock || 0)) return { ok: false, error: `الكمية المطلوبة من "${p.name}" تتجاوز المخزون المتاح (${p.stock}).` };
+      calcSub += Number(p.price || 0) * qty;
     }
     const shipFee = Math.max(0, Number(orderData.shippingFee || 0));
-    const disc = Math.min(calcSub, Math.max(0, Number(orderData.discount || 0)));
+    const maxDisc = Math.round(calcSub * 0.5);
+    const disc = Math.min(maxDisc, Math.max(0, Number(orderData.discount || 0)));
     const safeTotal = +(Math.max(0, calcSub - disc + shipFee)).toFixed(2);
     if (safeTotal <= 0) return { ok: false, error: 'إجمالي الطلب يجب أن يكون أكبر من صفر.' };
     orderData = { ...orderData, subtotal: calcSub, discount: disc, shippingFee: shipFee, total: safeTotal };
