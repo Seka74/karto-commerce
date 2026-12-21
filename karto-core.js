@@ -138,11 +138,8 @@
   }
 
   function hashPass(str) {
-    // Deterministic client-side salted hash so plaintext passwords are never stored or synced
-    let h = 2166136261;
-    const s = 'DKN_SALT_v3::' + String(str || '');
-    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return 'h3_' + (h >>> 0).toString(16).padStart(8, '0') + '_' + s.length;
+    // Demo-only marker; real credential hashing happens exclusively on a server (scrypt/argon2).
+    return 'demo_disabled_' + String(str || '').length;
   }
 
   function sanitizeForCloud(st) {
@@ -201,111 +198,9 @@
     });
   }
 
-  // Register new Merchant with Mandatory eKYC (Front ID + Back ID + Selfie holding ID) -> Locked until Admin Approval (max 72h)
-  function registerMerchant(data) {
-    const st = loadState();
-    const email = (data.email || '').trim().toLowerCase();
-    const phone = (data.phone || '').trim();
-    const isGoogle = data.authProvider === 'google';
-    if (!email || (!isGoogle && !data.password) || !data.name || !data.storeName || !phone) return { ok: false, error: 'يرجى استكمال كل البيانات الأساسية.' };
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { ok: false, error: 'صيغة البريد الإلكتروني غير صحيحة.' };
-    if (!/^01[0125]\d{8}$/.test(phone.replace(/\s+/g, ''))) return { ok: false, error: 'رقم الموبايل المصري غير صحيح (يجب أن يبدأ بـ 01 ويتكون من 11 رقماً).' };
-    if (!isGoogle && String(data.password).length < 6) return { ok: false, error: 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.' };
-    const validImg = (v) => typeof v === 'string' && v.startsWith('data:image/') && v.length > 100;
-    if (!validImg(data.idFront) || !validImg(data.idBack) || !validImg(data.selfieWithId)) return { ok: false, error: 'يجب رفع صور حقيقية للبطاقة (وجه أمامي وخلفي) وصورة السيلفي بالبطاقة لإتمام التسجيل.' };
-    if (st.users.some(u => u.email === email)) return { ok: false, error: 'هذا البريد الإلكتروني مسجّل بالفعل — استخدم تسجيل الدخول.' };
-
-    const rawSlug = (data.storeSlug || data.storeName || '').trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
-    if (!rawSlug || rawSlug.length < 3) return { ok: false, error: 'اكتب رابط المتجر باللغة الإنجليزية (3 أحرف على الأقل — مثال: cairo-style).' };
-    if (st.stores.some(s => s.slug === rawSlug)) return { ok: false, error: 'رابط المتجر ده محجوز بالفعل — اختر اسماً آخر.' };
-    const slug = rawSlug;
-    const refCode = (data.referredBy || localStorage.getItem('karto_ref') || '').trim().toUpperCase();
-
-    const user = {
-      id: 'USR-' + Date.now().toString(36).toUpperCase(),
-      name: data.name.trim(),
-      email,
-      passwordHash: isGoogle ? '' : hashPass(data.password),
-      authProvider: isGoogle ? 'google' : 'email',
-      googlePicture: data.googlePicture || '',
-      googleSub: data.googleSub || '',
-      phone: data.phone.trim(),
-      storeSlug: slug,
-      storeName: data.storeName.trim(),
-      requestedPlan: data.requestedPlan || 'free',
-      approvedPlan: null, // ONLY Admin in hq.html sets 'free' or 'pro'!
-      proExpiresAt: null,
-      status: 'pending_review', // 'pending_review' | 'approved' | 'rejected' | 'suspended'
-      kyc: { idFront: data.idFront, idBack: data.idBack, selfieWithId: data.selfieWithId },
-      referredBy: refCode,
-      createdAt: new Date().toLocaleString('ar-EG'),
-      activityLog: [{ time: new Date().toLocaleString('ar-EG'), action: `تسجيل حساب جديد (${data.authProvider === 'google' ? 'Google' : 'Email'}) ورفع مستندات التحقق KYC — بانتظار المراجعة (حتى 72 ساعة)` }]
-    };
-
-    const store = {
-      slug,
-      name: data.storeName.trim(),
-      tagline: '',
-      ownerName: data.name.trim(),
-      ownerEmail: email,
-      plan: 'free',
-      status: 'pending_review',
-      referredBy: refCode,
-      walletBalance: 0,
-      salesBalance: 0,
-      aiCredits: 0,
-      adSpend: 0,
-      addons: [],
-      codDepositRule: { enabled: false, minTotal: 1500, depositAmount: 50, remoteGovs: ['الصعيد والبحر الأحمر'] },
-      whatsappPhone: data.phone.trim(),
-      foxPosSyncKey: '',
-      customDomain: '',
-      themeId: 'classic-clean',
-      ownedThemes: ['classic-clean', 'dark-modern', 'express-cod'],
-      customAccent: '',
-      logoImg: '',
-      heroTitle: data.storeName.trim(),
-      heroSub: 'تسوّق أحدث المنتجات بأفضل الأسعار وتوصيل سريع لجميع المحافظات.',
-      shippingProvider: 'sekka',
-      shippingZones: [
-        { name: 'القاهرة والجيزة', fee: 35 },
-        { name: 'الإسكندرية والدلتا', fee: 45 },
-        { name: 'مدن القناة', fee: 50 },
-        { name: 'الصعيد والبحر الأحمر', fee: 65 }
-      ],
-      shippingApiKeys: { sekka: '', bosta: '', aramex: '', mylerz: '' },
-      pixels: { meta: '', tiktok: '', ga4: '' },
-      sections: [
-        { id: 'hero', name: 'البانر الرئيسي (Hero)', visible: true },
-        { id: 'cats', name: 'شريط التصنيفات', visible: true },
-        { id: 'products', name: 'شبكة المنتجات', visible: true },
-        { id: 'about', name: 'قسم من نحن', visible: true }
-      ],
-      aboutText: 'نقدم منتجات أصلية مختارة بعناية مع توصيل سريع وخدمة عملاء متميزة.',
-      legalPages: {
-        privacy: 'نحترم خصوصيتك ونستخدم بياناتك لتنفيذ وتوصيل طلباتك فقط.',
-        terms: 'الأسعار شاملة كل الرسوم الموضحة في صفحة إتمام الطلب.',
-        shipping: 'يتم التوصيل خلال 24 إلى 72 ساعة عبر شبكة سكة وشركاء الشحن.',
-        refund: 'يمكن الاستبدال أو الاسترجاع خلال 14 يوماً بحالة المنتج الأصلية.'
-      },
-      customPages: [],
-      reviews: [],
-      products: [],      // ZERO dummy products!
-      coupons: [],       // ZERO dummy coupons!
-      staff: [],         // ZERO dummy staff!
-      abandonedCarts: [],
-      orders: [],        // ZERO dummy orders!
-      auditLog: [{ time: new Date().toTimeString().slice(0, 5), user: data.name.trim(), action: 'إنشاء المتجر على دُكّانك (بانتظار مراجعة الإدارة)' }]
-    };
-
-    st.users.unshift(user);
-    st.stores.unshift(store);
-    if (refCode) {
-      const aff = st.affiliates.find(a => a.code === refCode);
-      if (aff) aff.signups = (aff.signups || 0) + 1;
-    }
-    saveState(st);
-    return { ok: true, user };
+  // R4-1: Demo-only mode — real KYC & password collection is disabled until authenticated backend is live!
+  function registerMerchant() {
+    return { ok: false, demo: true, error: 'هذا الإصدار «ديمو تجريبي» للعرض فقط — تم إيقاف استقبال بيانات شخصية أو صور بطاقات (KYC) لحين إطلاق الخادم الآمن.' };
   }
 
   // Strict Login Gate: blocks pending/rejected/suspended users AND blocks Free users trying to enter as Pro!
@@ -471,20 +366,8 @@
     return { ok: true, aiCredits: store.aiCredits, walletBalance: store.walletBalance };
   }
 
-  function adminGrantCredits(email, deltaCredits) {
-    const st = loadState();
-    const store = st.stores.find(s => s.ownerEmail === email);
-    const d = Math.trunc(Number(deltaCredits) || 0);
-    if (!store || !d) return { ok: false };
-    store.aiCredits = Math.max(0, (store.aiCredits || 0) + d);
-    if (d > 0) {
-      const val = d * 2;
-      st.platformOwnerBalance = +(st.platformOwnerBalance + val).toFixed(2);
-      st.platformStats.creditsRevenue = (st.platformStats.creditsRevenue || 0) + val;
-    }
-    logUserActivity(st, email, `تعديل كريديتس AI من السوبر أدمن (${d > 0 ? '+' + d : d} كريديت — الرصيد الآن ${store.aiCredits})`);
-    saveState(st);
-    return { ok: true, aiCredits: store.aiCredits };
+  function adminGrantCredits() {
+    return { ok: false, error: 'منح الكريديت معطّل من المتصفح (متاح من السيرفر فقط).' };
   }
 
   function consumeCredit(storeSlug, taskLabel) {
@@ -555,40 +438,9 @@
     return { ok: true };
   }
 
-  // Admin-Only: Approve user on 'free' or 'pro' (with 30-day expiry!), Renew Pro, Downgrade, or Reject
-  function adminSetUserPlan(email, status, plan, days = 30) {
-    const st = loadState();
-    const u = st.users.find(x => x.email === email);
-    const store = st.stores.find(s => s.ownerEmail === email);
-    if (!u) return { ok: false };
-    u.status = status;
-    if (status === 'approved') {
-      u.approvedPlan = plan;
-      if (plan === 'pro') {
-        const exp = new Date(Date.now() + days * 86400000);
-        u.proExpiresAt = exp.toISOString();
-        st.platformStats.proRevenue += 1000;
-        let affCut = 0;
-        if (u.referredBy) {
-          const aff = st.affiliates.find(a => a.code === u.referredBy);
-          if (aff) {
-            affCut = 200;
-            aff.earnedBalance = +(aff.earnedBalance + affCut).toFixed(2);
-            aff.history.unshift({ date: new Date().toISOString().slice(0, 10), desc: `20% من تفعيل باقة Pro — متجر ${u.storeName}`, amount: affCut });
-          }
-        }
-        st.platformOwnerBalance = +(st.platformOwnerBalance + (1000 - affCut)).toFixed(2);
-      } else {
-        u.proExpiresAt = null;
-      }
-      if (store) { store.status = 'active'; store.plan = plan; }
-      logUserActivity(st, email, `اعتماد الإدارة للحساب على باقة: ${plan === 'pro' ? 'Pro (30 يوم)' : 'العادية (1%)'}`);
-    } else {
-      if (store) store.status = status;
-      logUserActivity(st, email, `تغيير حالة الحساب من الإدارة إلى: ${status}`);
-    }
-    saveState(st);
-    return { ok: true };
+  // R4-1: Client-side admin approval permanently disabled (server-only!)
+  function adminSetUserPlan() {
+    return { ok: false, error: 'اعتماد الحسابات والباقات معطّل من المتصفح (متاح من السيرفر فقط).' };
   }
 
   global.KARTO = {
