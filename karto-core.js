@@ -137,9 +137,30 @@
     syncToCloud(st);
   }
 
+  function hashPass(str) {
+    // Deterministic client-side salted hash so plaintext passwords are never stored or synced
+    let h = 2166136261;
+    const s = 'DKN_SALT_v3::' + String(str || '');
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return 'h3_' + (h >>> 0).toString(16).padStart(8, '0') + '_' + s.length;
+  }
+
+  function sanitizeForCloud(st) {
+    // Strip sensitive credentials (passwords) and raw KYC ID images from any public cloud sync
+    const copy = JSON.parse(JSON.stringify(st));
+    (copy.users || []).forEach(u => {
+      delete u.password;
+      if (u.kyc) u.kyc = { submitted: true, hasIdFront: !!u.kyc.idFront, hasIdBack: !!u.kyc.idBack, hasSelfie: !!u.kyc.selfieWithId };
+    });
+    return copy;
+  }
+
   function syncToCloud(st) {
     try {
-      const payload = { fields: { json: { stringValue: JSON.stringify(st).slice(0, 950000) }, updatedAt: { stringValue: new Date().toISOString() } } };
+      const safe = sanitizeForCloud(st);
+      const serialized = JSON.stringify(safe);
+      if (serialized.length > 900000) return; // Prevent silent truncation corruption
+      const payload = { fields: { json: { stringValue: serialized }, updatedAt: { stringValue: new Date().toISOString() } } };
       fetch(`${FB}/dukkanak_prod_v3/main`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).catch(() => {});
     } catch (_) {}
   }
@@ -198,9 +219,14 @@
   function registerMerchant(data) {
     const st = loadState();
     const email = (data.email || '').trim().toLowerCase();
+    const phone = (data.phone || '').trim();
     const isGoogle = data.authProvider === 'google';
-    if (!email || (!isGoogle && !data.password) || !data.name || !data.storeName || !data.phone) return { ok: false, error: 'يرجى استكمال كل البيانات الأساسية.' };
-    if (!data.idFront || !data.idBack || !data.selfieWithId) return { ok: false, error: 'يجب رفع صورة البطاقة (وجه أمامي وخلفي) وصورة السيلفي بالبطاقة لإتمام التسجيل.' };
+    if (!email || (!isGoogle && !data.password) || !data.name || !data.storeName || !phone) return { ok: false, error: 'يرجى استكمال كل البيانات الأساسية.' };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { ok: false, error: 'صيغة البريد الإلكتروني غير صحيحة.' };
+    if (!/^01[0125]\d{8}$/.test(phone.replace(/\s+/g, ''))) return { ok: false, error: 'رقم الموبايل المصري غير صحيح (يجب أن يبدأ بـ 01 ويتكون من 11 رقماً).' };
+    if (!isGoogle && String(data.password).length < 6) return { ok: false, error: 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.' };
+    const validImg = (v) => typeof v === 'string' && v.startsWith('data:image/') && v.length > 100;
+    if (!validImg(data.idFront) || !validImg(data.idBack) || !validImg(data.selfieWithId)) return { ok: false, error: 'يجب رفع صور حقيقية للبطاقة (وجه أمامي وخلفي) وصورة السيلفي بالبطاقة لإتمام التسجيل.' };
     if (st.users.some(u => u.email === email)) return { ok: false, error: 'هذا البريد الإلكتروني مسجّل بالفعل — استخدم تسجيل الدخول.' };
 
     const rawSlug = (data.storeSlug || data.storeName || '').trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
@@ -213,7 +239,7 @@
       id: 'USR-' + Date.now().toString(36).toUpperCase(),
       name: data.name.trim(),
       email,
-      password: data.password || ('GOOGLE_OAUTH_' + (data.googleSub || Date.now())),
+      passwordHash: isGoogle ? '' : hashPass(data.password),
       authProvider: isGoogle ? 'google' : 'email',
       googlePicture: data.googlePicture || '',
       googleSub: data.googleSub || '',
@@ -300,7 +326,8 @@
   function loginMerchant(emailIn, password, requestedLoginPlan = 'free') {
     const st = loadState();
     const email = (emailIn || '').trim().toLowerCase();
-    const u = st.users.find(x => x.email === email && x.password === password);
+    const hashed = hashPass(password);
+    const u = st.users.find(x => x.email === email && (x.passwordHash ? x.passwordHash === hashed : x.password === password));
     if (!u) return { ok: false, error: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.' };
     if (u.status === 'pending_review') {
       return { ok: false, pending: true, error: 'حسابك ما زال قيد المراجعة اليدوية للبيانات وصور البطاقة — تستغرق المراجعة بحد أقصى 72 ساعة وسيتم تفعيله فور الانتهاء.' };
@@ -372,6 +399,31 @@
     const store = st.stores.find(s => s.slug === storeSlug);
     if (!store) return { ok: false, error: 'المتجر غير موجود.' };
     if (store.status !== 'active') return { ok: false, error: 'هذا المتجر غير مفعّل بعد.' };
+    const items = Array.isArray(orderData.items) ? orderData.items : [];
+    if (!items.length) return { ok: false, error: 'السلة فارغة — أضف منتجاً واحداً على الأقل.' };
+    const custPhone = String(orderData.phone || '').replace(/\s+/g, '');
+    if (custPhone && !/^01[0125]\d{8}$/.test(custPhone)) return { ok: false, error: 'رقم موبايل العميل غير صحيح (11 رقماً مصرياً).' };
+
+    // Server-style recalculation & strict stock/quantity validation
+    let calcSub = 0;
+    for (const it of items) {
+      const qty = Math.floor(Number(it.qty) || 0);
+      if (qty <= 0) return { ok: false, error: 'الكمية يجب أن تكون أكبر من صفر.' };
+      const p = store.products.find(x => x.id === it.id);
+      if (p) {
+        if (qty > Number(p.stock || 0)) return { ok: false, error: `الكمية المطلوبة من "${p.name}" تتجاوز المخزون المتاح (${p.stock}).` };
+        calcSub += Number(p.price || 0) * qty;
+      } else {
+        const unit = Number(it.price || 0);
+        if (unit <= 0) return { ok: false, error: 'سعر المنتج غير صالح.' };
+        calcSub += unit * qty;
+      }
+    }
+    const shipFee = Math.max(0, Number(orderData.shippingFee || 0));
+    const disc = Math.min(calcSub, Math.max(0, Number(orderData.discount || 0)));
+    const safeTotal = +(Math.max(0, calcSub - disc + shipFee)).toFixed(2);
+    if (safeTotal <= 0) return { ok: false, error: 'إجمالي الطلب يجب أن يكون أكبر من صفر.' };
+    orderData = { ...orderData, subtotal: calcSub, discount: disc, shippingFee: shipFee, total: safeTotal };
 
     const isPro = store.plan === 'pro';
     const platformFee = isPro ? 0 : +(orderData.total * 0.01).toFixed(2);
@@ -417,12 +469,13 @@
     return { ok: true, order };
   }
 
-  // AI Credits Engine: 1 Credit = 2 EGP (from merchant wallet OR granted by Super Admin!)
-  function buyCredits(storeSlug, credits, customPriceEgp) {
+  // AI Credits Engine: 1 Credit = 2 EGP (strictly positive pricing — never negative!)
+  function buyCredits(storeSlug, credits) {
     const st = loadState();
     const store = st.stores.find(s => s.slug === storeSlug);
-    const qty = Math.max(1, Math.floor(Number(credits) || 0));
-    const cost = customPriceEgp != null ? Number(customPriceEgp) : qty * 2;
+    const qty = Math.floor(Number(credits) || 0);
+    if (qty < 1 || qty > 100000) return { ok: false, error: 'عدد الكريديتس غير صالح.' };
+    const cost = qty * 2;
     if (!store) return { ok: false, error: 'المتجر غير موجود.' };
     if (store.walletBalance < cost) return { ok: false, error: `رصيد المحفظة غير كافٍ — المطلوب ${cost} ج.م (${qty} كريديت × 2 ج.م).` };
     store.walletBalance = +(store.walletBalance - cost).toFixed(2);
