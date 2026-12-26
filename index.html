@@ -106,7 +106,22 @@
   </style>
 </head>
 <body>
-  <div style="background:#0f172a;color:#fbbf24;text-align:center;padding:7px 12px;font-size:12.5px;font-weight:800;border-bottom:1px solid rgba(251,191,36,.3)">نموذج ديمو تجريبي (Demo) — للعرض فقط؛ تم إيقاف جمع بيانات شخصية أو صور بطاقات (KYC) لحين إطلاق الخادم الموثّق</div>
+<div id="fox-global-demo-banner" dir="rtl" style="position:sticky;top:0;z-index:99999;background:linear-gradient(90deg,#1e1b4b,#312e81);color:#fef08a;padding:10px 16px;text-align:center;font-family:Cairo,Segoe UI,Tahoma,sans-serif;font-size:13px;font-weight:700;border-bottom:2px solid #f59e0b;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
+  🧪 وضع العرض التجريبي (Demo Mode) — هذه الصفحة للعرض التفاعلي فقط؛ لا يتم جمع بيانات حقيقية أو رفع مستندات أو تحصيل مدفوعات حقيقية.
+</div>
+<script id="fox-demo-lock-script">
+(function(){
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('input[type="file"]').forEach(function(inp){
+      inp.disabled = true;
+      inp.title = 'رفع الملفات والمستندات معطّل في وضع العرض التجريبي';
+      inp.style.opacity = '0.5';
+      inp.style.cursor = 'not-allowed';
+    });
+  });
+})();
+</script>
+  <div style="background:#0f172a;color:#fbbf24;text-align:center;padding:7px 12px;font-size:12.5px;font-weight:800;border-bottom:1px solid rgba(251,191,36,.3)">نموذج ديمو تجريبي (Demo) — للعرض فقط؛ تم إيقاف جمع بيانات شخصية أو صور بطاقات (التحقق (معطّل تجريبياً)) لحين إطلاق الخادم الموثّق</div>
   <div class="ref-banner" id="refBanner"></div>
 
   <nav class="nav">
@@ -158,11 +173,11 @@
         </div>
         <div class="hp-row">
           <div class="hp-ic" id="icSplit"></div>
-          <div><strong style="display:block;font-size:15px">عمولة 20% تلقائية للميديا بايرز والبلوجرز</strong><span style="font-size:13px;color:var(--m)">يتحوّل 20% تلقائياً لحساب الشريك من عمولة الـ 1% ومن اشتراكات Pro مدى الحياة.</span></div>
+          <div><strong style="display:block;font-size:15px">عمولة 20% تلقائية للميديا بايرز والبلوجرز</strong><span style="font-size:13px;color:var(--m)">يتحوّل 20% تلقائياً لحساب الشريك من عمولة الـ 1% ومن اشتراكات Pro ترخيص دائم للجهاز الواحد وفق الشروط.</span></div>
         </div>
         <div class="hp-row">
           <div class="hp-ic" id="icVer"></div>
-          <div><strong style="display:block;font-size:15px">توثيق جوجل + OTP + بطاقة (eKYC)</strong><span style="font-size:13px;color:var(--m)">مراجعة يدوية خلال 72 ساعة لضمان أمان التجار والعملاء وحماية المنصة.</span></div>
+          <div><strong style="display:block;font-size:15px">توثيق جوجل + OTP + بطاقة (التحقق (معطّل تجريبياً))</strong><span style="font-size:13px;color:var(--m)">مراجعة يدوية عند التفعيل الرسمي لضمان أمان التجار والعملاء وحماية المنصة.</span></div>
         </div>
       </div>
     </div>
@@ -191,7 +206,7 @@
     <div class="wrap">
       <div class="sec-head"><h2>إزاي تبدأ تبيع على <span class="en-brand">Dukkanak</span> في 3 خطوات؟</h2></div>
       <div class="steps-grid">
-        <div class="step-card"><div class="step-n num">1</div><h3 style="font-size:16px;margin-bottom:6px">سجّل بجوجل ووثّق حسابك</h3><p style="color:var(--m);font-size:13.5px">سجّل بحساب جوجل وأكّد رقم الواتساب وارفع صور البطاقة — تتم المراجعة خلال 72 ساعة بحد أقصى.</p></div>
+        <div class="step-card"><div class="step-n num">1</div><h3 style="font-size:16px;margin-bottom:6px">سجّل بجوجل ووثّق حسابك</h3><p style="color:var(--m);font-size:13.5px">سجّل بحساب جوجل وأكّد رقم الواتساب وارفع صور حقل تجريبي — تتم المراجعة عند التفعيل الرسمي بحد أقصى.</p></div>
         <div class="step-card"><div class="step-n num">2</div><h3 style="font-size:16px;margin-bottom:6px">اختار ثيمك وارفع منتجاتك</h3><p style="color:var(--m);font-size:13.5px">اختار من 13 ثيم مختلف، ارفع صور منتجاتك ومقاساتها وألوانها وفعل شحن سكة بضغطة زر.</p></div>
         <div class="step-card"><div class="step-n num">3</div><h3 style="font-size:16px;margin-bottom:6px">ابدأ البيع واستلم أرباحك</h3><p style="color:var(--m);font-size:13.5px">استقبل الأوردرات، اطبع الفاتورة وبوليصة سكة، واسحب أرباحك عبر بوابة Paymob بكل أمان.</p></div>
       </div>
@@ -268,7 +283,7 @@
     <div class="wrap">
       <div class="sec-head"><h2>الأسئلة الشائعة</h2></div>
       <div class="faq-list">
-        <details class="faq" open><summary>ليه التسجيل بيتطلب صور البطاقة ومراجعة خلال 72 ساعة؟</summary><p>عشان نحمي التجار الحقيقيين والمشترين من المتاجر الوهمية، وبيتم اعتماد حسابك وتحديد باقتك من إدارة دُكّانك خلال 72 ساعة بحد أقصى.</p></details>
+        <details class="faq" open><summary>ليه التسجيل بيتطلب صور حقل تجريبي ومراجعة عند التفعيل الرسمي؟</summary><p>عشان نحمي التجار الحقيقيين والمشترين من المتاجر الوهمية، وبيتم اعتماد حسابك وتحديد باقتك من إدارة دُكّانك عند التفعيل الرسمي بحد أقصى.</p></details>
         <details class="faq"><summary>إزاي شحن سكة (Sekka) بيوفر عليّا فلوس؟</summary><p>دُكّانك مربوط مباشرة بمشروع سكة للشحن السريع بأسعار تبدأ من 35 ج.م (أرخص 30% من الشركات التقليدية) مع إصدار بوليصة فورية، وتقدر كمان تربط بوسطة أو أرامكس أو مايلرز.</p></details>
         <details class="faq"><summary>إزاي الميديا باير أو البلوجر بيكسب 20% تلقائياً؟</summary><p>أي شريك بيسجل في بوابة الميديا بايرز بياخد رابط خاص بيه؛ أي تاجر يسجّل من الرابط ده يتحوّل للشريك 20% تلقائياً من عمولة الـ 1% ومن اشتراك Pro مباشرة لرصيده القابل للسحب.</p></details>
       </div>
@@ -320,7 +335,7 @@
     document.getElementById('icVer').innerHTML = KARTO.ICO.shield;
 
     const fillList = (id, arr) => document.getElementById(id).innerHTML = arr.map(x => `<li><span style="color:var(--g);display:inline-flex">${KARTO.ICO.check}</span><span>${x}</span></li>`).join('');
-    fillList('plFree', ['متجر إلكتروني كامل بهويتك وألوانك', '3 ثيمات عادية مجانية + شراء أي ثيم فخم بـ 500 ج.م', 'إدارة منتجات شاملة (صور، مقاسات، ألوان، كوبونات)', 'شحن مباشر مع سكة (Sekka) وشركات الشحن', 'توثيق جوجل + OTP + مراجعة KYC خلال 72 ساعة']);
+    fillList('plFree', ['متجر إلكتروني كامل بهويتك وألوانك', '3 ثيمات عادية مجانية + شراء أي ثيم فخم بـ 500 ج.م', 'إدارة منتجات شاملة (صور، مقاسات، ألوان، كوبونات)', 'شحن مباشر مع سكة (Sekka) وشركات الشحن', 'توثيق جوجل + OTP + مراجعة التحقق (معطّل تجريبياً) عند التفعيل الرسمي']);
     fillList('plPro', ['0% عمولة على كل الأوردرات مهما زادت مبيعاتك', 'تفعيل وتجديد شهري عبر الإدارة (كل 30 يوم)', 'موظفين بصلاحيات غير محدودة + سجل نشاط', 'ربط كاشير FOX Systems + طباعة فواتير وبوالص', 'دعم فني أولوية وأدوات ذكاء اصطناعي']);
     fillList('plDfy', ['تصميم كامل للهوية وتفعيل ثيم فخم من اختيارك', 'إدخال وتنسيق أول 30 منتج بوصف احترافي وSEO', 'ربط شحن سكة + Meta/TikTok Pixel + بوابة Paymob', 'تسليم المتجر جاهز لاستقبال الإعلانات خلال 48 ساعة']);
 
@@ -364,5 +379,23 @@
     }
     KARTO.pullFromCloud().then(() => renderThemes('all'));
   </script>
+
+<section id="fox-legal-policies" dir="rtl" style="max-width:1100px;margin:32px auto;padding:20px;border-radius:16px;background:rgba(15,23,42,0.92);color:#e2e8f0;border:1px solid rgba(148,163,184,0.25);font-family:Cairo,Segoe UI,Tahoma,sans-serif;font-size:13px;line-height:1.8;">
+  <h3 style="margin:0 0 10px;color:#38bdf8;font-size:16px;">📋 السياسات والشروط الرسمية — FOX Agency &amp; FOX Systems</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
+    <div><strong>🔒 سياسة الخصوصية:</strong> تعمل الأنظمة المكتبية محلياً على جهاز العميل (SQLite). أي مزامنة سحابية (FOX Live / Telegram) اختيارية بالكامل (Opt-in) ولا تعمل إلا بتفعيل صريح من المدير. في صفحات العرض التجريبي (Demo) لا تُجمع بيانات أو مستندات حقيقية.</div>
+    <div><strong>↩️ سياسة الاسترجاع والدعم:</strong> قبل الشراء يُتاح عرض وتجربة كاملة للنظام. يتم تسليم التفعيل بعد تأكيد التوافق التشغيلي؛ ويشمل الدعم الفني التثبيت وحل الأعطال البرمجية وفق الباقة المتفق عليها.</div>
+    <div><strong>📜 شروط الترخيص والأسعار:</strong> الترخيص مرتبط بجهاز واحد (Ed25519) غير قابل للنقل دون موافقة رسمية. أسعار FLASH TAP NFC ثابتة ومستقلة (ستاند 550 ج.م (3 بـ 1,500 ج.م) | بطاقة 300 ج.م | ميدالية 200 ج.م) ولا تخضع لخصومات باقات أخرى.</div>
+  </div>
+</section>
+
+<!-- FOX_AGENCY_LEAD_BAR -->
+<div style="margin:24px auto 0;max-width:1100px;padding:14px 18px;border-radius:12px;background:#0f172a;color:#f8fafc;border:1px solid #334155;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;direction:rtl;font-family:Segoe UI,Tahoma,sans-serif;font-size:13px">
+  <div><strong style="color:#fb923c">تطوير FOX Agency</strong> — للاستفسار عن الشراكة أو بايلوت أو تخصيص نظام لنشاطك: <strong style="direction:ltr;display:inline-block">01558565832</strong></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a href="https://wa.me/201558565832?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%AD%D9%88%D9%84%20%D9%85%D9%86%D8%B5%D8%A7%D8%AA%20FOX%20Agency" target="_blank" rel="noopener" style="padding:8px 14px;border-radius:8px;background:#047857;color:#fff;text-decoration:none;font-weight:700">تواصل واتساب الرسمي</a>
+    <a href="https://seka74.github.io/fox-agency/" target="_blank" rel="noopener" style="padding:8px 14px;border-radius:8px;background:#1e293b;color:#f8fafc;border:1px solid #475569;text-decoration:none;font-weight:700">كل مشاريع FOX Agency</a>
+  </div>
+</div>
 </body>
 </html>
